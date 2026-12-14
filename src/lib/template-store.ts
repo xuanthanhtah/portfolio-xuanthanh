@@ -5,7 +5,7 @@
  *
  * Template resolution, in order:
  *   1. URL `?template=<name>` (e.g. /en?template=xmas) — must be in TEMPLATES
- *   2. The visitor's pick in the template picker (localStorage)
+ *   2. The visitor's pick in the template picker (sessionStorage, this visit only)
  *   3. NEXT_PUBLIC_TEMPLATE (build-time pin for the whole site; leave unset for auto)
  *   4. Auto: the season for today's date (src/templates/season.ts), re-checked
  *      while the page is open, so it also switches on an already open tab
@@ -88,7 +88,12 @@ function safeSet(key: string, value: string | null) {
 function getTemplateChoice(): TemplateChoice {
   const fromUrl = new URLSearchParams(window.location.search).get("template");
   if (isTemplate(fromUrl)) return fromUrl;
-  const saved = safeGet(CHOICE_KEY);
+  let saved: string | null = null;
+  try {
+    saved = sessionStorage.getItem(CHOICE_KEY);
+  } catch {
+    /* storage blocked — stay on auto */
+  }
   return isTemplate(saved) ? saved : "auto";
 }
 
@@ -115,7 +120,12 @@ export function useTemplateChoice(): TemplateChoice {
 }
 
 export function setTemplateChoice(choice: TemplateChoice) {
-  safeSet(CHOICE_KEY, choice === "auto" ? null : choice);
+  try {
+    if (choice === "auto") sessionStorage.removeItem(CHOICE_KEY);
+    else sessionStorage.setItem(CHOICE_KEY, choice);
+  } catch {
+    /* storage blocked — the pick can't be kept */
+  }
   // ?template= outranks the saved pick, so drop it or the pick would do nothing.
   const url = new URL(window.location.href);
   if (url.searchParams.has("template")) {
@@ -148,6 +158,7 @@ export function localeHref(pathname: string, nextLocale: string) {
 // One-time cleanup of the old ?xmas=1 override key and the pre-registry snow key.
 if (typeof window !== "undefined") {
   safeSet("xmas-override", null);
+  safeSet(CHOICE_KEY, null); // picks used to be permanent
   const legacy = safeGet(LEGACY_SNOW_KEY);
   if (legacy !== null) {
     if (safeGet(EFFECTS_KEY) === null) safeSet(EFFECTS_KEY, legacy);

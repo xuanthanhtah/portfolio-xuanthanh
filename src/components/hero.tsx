@@ -13,8 +13,10 @@ import { EffectsToggle } from "./effects/EffectsToggle";
 import { PaletteTrigger } from "./PaletteTrigger";
 import { TemplatePicker } from "./TemplatePicker";
 import { useTemplate } from "@/lib/template-store";
+import { CV_URL } from "@/lib/links";
 import { useIsClient } from "@/lib/use-is-client";
 import { LIGHT_MODES, type LightMode } from "./xmas/light-modes";
+import { HeroDecor } from "./xmas/HeroDecor";
 import { Lanterns } from "./tet/Lanterns";
 import { Couplets } from "./tet/Couplets";
 import { LION_MOODS, type LionMood } from "./tet/lion-moods";
@@ -89,6 +91,8 @@ export function Hero({ dict }: HeroProps) {
           <Couplets left={dict.tet.coupletLeft} right={dict.tet.coupletRight} />
         </>
       )}
+      {/* Christmas decor: fairy lights, hanging ornaments, snowdrift with gifts */}
+      {mounted && season && <HeroDecor hint={xmas.decorHint} mode={lightMode} />}
       {/* Top Navigation Strip — fades out as StickyNav takes over */}
       <motion.div style={{ opacity: heroNavOpacity, visibility: heroNavVisibility }} className="w-full flex justify-between items-center z-20 gap-3">
         <a href="#home" className="text-sm sm:text-base md:text-lg font-bold tracking-tight select-none shrink-0">
@@ -167,7 +171,7 @@ export function Hero({ dict }: HeroProps) {
             </Magnetic>
             <Magnetic range={50} actionStrength={0.25}>
               <a
-                href="https://drive.google.com/file/d/1egQmUjWM_flHn63QUhG-fAY9P00OGgOd/view?usp=drive_link"
+                href={CV_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-neutral-300 dark:border-neutral-700 font-semibold text-sm hover:scale-[1.02] active:scale-[0.98] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-all"
@@ -214,7 +218,7 @@ export function Hero({ dict }: HeroProps) {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 select-none"
+            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 mb-12 select-none"
           >
             <ChristmasTreeScene
               isDark={resolvedTheme !== "light"}
@@ -222,7 +226,7 @@ export function Hero({ dict }: HeroProps) {
               onCycleMode={cycleLightMode}
             />
             {/* Dev-flavoured caption: the live state of the scene, as code */}
-            <div className="absolute left-6 sm:left-2 bottom-1 flex flex-col items-start gap-1 pointer-events-none">
+            <div className="absolute left-6 sm:left-2 top-full flex flex-col items-start gap-1 pointer-events-none">
               <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"

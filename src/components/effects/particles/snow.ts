@@ -1,4 +1,4 @@
-/** Snow preset (xmas): soft round flakes, white in dark mode, slate in light mode. */
+/** Snow preset (xmas): soft round flakes, white in dark mode, pale blue in light mode. */
 
 import type { ParticlePreset } from "./types";
 
@@ -33,7 +33,7 @@ export const snow: ParticlePreset = {
   density: (w, h) => Math.round(Math.min(w < 768 ? 260 : 900, (w * h) / 1500)),
   makeSprites() {
     const white = makeFlake();
-    return { dark: [white], light: [tint(white, "#5b6b7d")] };
+    return { dark: [white], light: [tint(white, "#a9bccb")] };
   },
   spawn(w, h, anywhere) {
     const depth = Math.random() ** 1.6; // most flakes far away
@@ -53,5 +53,5 @@ export const snow: ParticlePreset = {
       sprite: 0,
     };
   },
-  alpha: (depth, isDark) => (isDark ? 0.6 : 0.5) * (0.35 + 0.65 * depth),
+  alpha: (depth, isDark) => (isDark ? 0.6 : 0.75) * (0.35 + 0.65 * depth),
 };

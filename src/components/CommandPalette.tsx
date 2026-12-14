@@ -43,6 +43,7 @@ import {
   useTemplate,
   useTemplateChoice,
 } from "@/lib/template-store";
+import { CV_URL } from "@/lib/links";
 import { rememberLocale } from "@/lib/locale-cookie";
 import { TEMPLATE_CHOICES, TEMPLATE_ICONS } from "@/components/TemplatePicker";
 import { templateConfig } from "@/templates/registry";
@@ -50,8 +51,6 @@ import { OPEN_PALETTE_EVENT } from "@/components/PaletteTrigger";
 
 const GITHUB_URL = "https://github.com/xuanthanhtah";
 const LINKEDIN_URL = "https://www.linkedin.com/in/xuanthanhtah/";
-const CV_URL =
-  "https://drive.google.com/file/d/1egQmUjWM_flHn63QUhG-fAY9P00OGgOd/view?usp=sharing";
 
 type GroupKey = "navigate" | "actions" | "links";
 

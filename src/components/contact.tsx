@@ -2,6 +2,7 @@
 
 import { Magnetic } from "./ui/magnetic";
 import { ArrowUpRight } from "lucide-react";
+import { CV_URL } from "@/lib/links";
 import { Dictionary } from "@/lib/dictionary";
 
 interface ContactProps {
@@ -15,7 +16,7 @@ export function Contact({ dict }: ContactProps) {
     { name: footer.socials.email, href: `mailto:${footer.email}` },
     { name: footer.socials.github, href: "https://github.com/xuanthanhtah" },
     { name: footer.socials.linkedin, href: "https://www.linkedin.com/in/xuanthanhtah/" },
-    { name: footer.socials.resume, href: "https://drive.google.com/file/d/1egQmUjWM_flHn63QUhG-fAY9P00OGgOd/view?usp=sharing" },
+    { name: footer.socials.resume, href: CV_URL },
   ];
 
   return (
@@ -53,8 +54,8 @@ export function Contact({ dict }: ContactProps) {
               <Magnetic key={index} range={40} actionStrength={0.25}>
                 <a
                   href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  target={!link.href.startsWith("mailto:") ? "_blank" : undefined}
+                  rel={!link.href.startsWith("mailto:") ? "noopener noreferrer" : undefined}
                   className="relative text-sm font-semibold tracking-tight hover:text-accent-light dark:hover:text-accent-dark transition-colors py-1 group/link"
                 >
                   {link.name}

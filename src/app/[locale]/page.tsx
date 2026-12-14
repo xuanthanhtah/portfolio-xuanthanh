@@ -9,11 +9,11 @@ import { StickyNav } from "@/components/StickyNav";
 import { BackToTop } from "@/components/BackToTop";
 import { AmbientParticles } from "@/components/effects/AmbientParticles";
 import { CommandPalette } from "@/components/CommandPalette";
-import { CloudDivider } from "@/components/tet/CloudDivider";
+import { SeasonDivider } from "@/components/SeasonDivider";
+import { CozyCorner } from "@/components/xmas/CozyCorner";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 
-const CV_URL =
-  "https://drive.google.com/file/d/1egQmUjWM_flHn63QUhG-fAY9P00OGgOd/view?usp=sharing";
+import { CV_URL } from "@/lib/links";
 import { getDictionary, Locale } from "@/lib/dictionary";
 
 interface PageProps {
@@ -50,18 +50,21 @@ export default async function Home({ params }: PageProps) {
         <CVContainer>
           {/* 1. Work Experience with expandable mini-dashboard */}
           <ExperienceCard dict={dict} />
-          <CloudDivider />
+          <SeasonDivider />
 
           {/* 2. Projects with unique interactive visualizations */}
           {/* <ProjectSection dict={dict} /> */}
 
-          {/* 3. Skills: grouped grid + optional lazy 3D orbit */}
+          {/* 3. Skills: grouped grid */}
           <SkillsSection dict={dict} />
-          <CloudDivider />
+          <SeasonDivider />
 
           {/* 4. Education with scroll-triggered timeline */}
           <EducationTimeline dict={dict} />
         </CVContainer>
+
+        {/* Fireplace scene (Christmas template only) */}
+        <CozyCorner dict={dict} />
 
         {/* 5. Contact footer (outside the CV sheet, full width) */}
         <Contact dict={dict} />

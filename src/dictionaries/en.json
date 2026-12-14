@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "Le Xuan Thanh | Frontend Developer",
-    "description": "Frontend Engineer with 3+ years of experience specializing in React, TypeScript, and performance optimization for data-heavy web applications and enterprise dashboards."
+    "description": "Frontend Developer with nearly 4 years of experience at HDBank, specializing in internal banking workflow systems: multi-level approvals, role-based access control and Azure AD SSO, built with React and TypeScript."
   },
   "navigation": {
     "contact": "Contact",
@@ -14,7 +14,7 @@
     "headline": {
       "line1": "Building high-performance web apps with seamless UX."
     },
-    "subtext": "I am a Frontend Engineer with over 3 years of hands-on experience in React and TypeScript. I specialize in turning complex business logic and massive datasets into intuitive, clean, and highly optimized dashboards.",
+    "subtext": "Frontend Developer with nearly 4 years at HDBank, building internal banking workflow systems with React and TypeScript. I turn complex forms, large datasets and banking requirements into easy-to-use interfaces.",
     "ctaText": "Contact me",
     "cvText": "My CV"
   },
@@ -37,7 +37,7 @@
       "motion": {
         "tag": "Performance Optimization",
         "title": "Speed & Efficiency",
-        "description": "• Optimized data fetching and caching with React Query, cutting redundant API calls across complex HR records.\n• Built large data tables that filter big employee datasets without hurting browser performance.\n• Led UI performance initiatives to reduce friction in daily banking workflows."
+        "description": "• Built large data tables (about 10,000 rows) with virtualization, debounce and lazy loading.\n• Server-side pagination and filtering, plus master data caching with React Query.\n• Improved existing applications with code splitting, memoization and infinite scroll."
       },
       "system": {
         "tag": "UI/UX Development",
@@ -52,7 +52,7 @@
       "creative": {
         "tag": "Security & Integration",
         "title": "Fintech & Enterprise Security",
-        "description": "Experienced in handling high-security banking features: Enterprise authentication via Azure AD (OAuth2), automated JWT silent refresh tokens, and seamless Core Banking data synchronization."
+        "description": "Azure AD OAuth2 SSO, JWT with refresh tokens, route/role/feature-based access control, sensitive data masking, XSS prevention and validation of file uploads and user input."
       }
     }
   },
@@ -61,64 +61,91 @@
     "list": [
       {
         "id": "kpi-powerhome",
-        "title": "HDBank Performance Management System (KPI PowerHome)",
-        "category": "Frontend Developer | Dashboard & Core Admin",
-        "year": "2026"
+        "title": "HDBank PowerHome Admin System",
+        "category": "Frontend Developer | Performance management & KPI",
+        "year": "03/2026 – 05/2026",
+        "team": "7 Frontend · 5 Backend",
+        "description": "Data management system for HDBank's performance management and KPI platform: KPI evaluation, target allocation, self-assessment, multi-level approval and performance ranking.",
+        "points": [
+          "Owned the KPI and department management modules within the frontend team",
+          "Built entry forms and data tables of about 10,000 rows with React Hook Form, virtualization, debounce and lazy loading",
+          "Built feature- and role-based access control (RBAC), with Azure AD SSO, JWT and refresh tokens",
+          "Built impersonation (view-as and edit-as) for administrators, with audit logging"
+        ],
+        "result": "Delivered on schedule."
       },
       {
-        "id": "ehrp",
-        "title": "Enterprise Human Resource Platform (EHRP)",
-        "category": "Frontend Developer | HR Tech",
-        "year": "2025"
+        "id": "hr-workflows",
+        "title": "HDBank HR Process Digitalization (3 workflows)",
+        "category": "Frontend Developer | HR workflows",
+        "year": "05/2026 – 12/2026",
+        "team": "3 Frontend · 5 Backend",
+        "description": "Three HR workflows on a single platform: Employment Verification, Staff Transfer and Manager Contract Renewal. Serves about 10,000 employees across 300 units.",
+        "points": [
+          "Built multi-level approval flows with feedback from managers and related departments",
+          "Built form creation pages with a familiar, Office-like data entry interface",
+          "Built configuration screens (permissions, master data, department matrix) so business users adjust settings without code changes",
+          "Optimized with server-side pagination and filtering, master data caching and route-based lazy loading; added i18n"
+        ],
+        "result": "Delivered all 3 workflows on schedule, replacing paper-based processing with online approval that users can track at every step."
       },
       {
-        "id": "money-transfer",
-        "title": "International Money Transfer System",
-        "category": "Frontend Developer | Fintech & Core Banking Integration",
-        "year": "2025"
+        "id": "other-platforms",
+        "title": "Other Internal Banking Platforms",
+        "category": "Frontend Developer | Core modules, authentication & UI",
+        "year": "03/2023 – 03/2026",
+        "team": "",
+        "description": "Core frontend modules, authentication flows and UI features for multiple internal banking platforms.",
+        "points": [
+          "E-Learning Platform: Word, Excel, PDF, PowerPoint, video and multiple-choice quizzes; Azure AD SSO with email OTP",
+          "E-credit & Secured Overdraft: customer verification and application appraisal interfaces for credit officers",
+          "Also: Tingbox Portal, E-account, Brand Feedback System, Life Insurance System, International Money Transfer Processing System"
+        ],
+        "result": ""
       }
     ]
   },
   "experience": {
     "sectionTitle": "Work Experience",
-    "company": "HD Bank",
+    "company": "HDBank",
     "role": "Frontend Developer",
     "period": "March 2023 – Present",
     "location": "Ho Chi Minh City, Vietnam",
-    "summary": "Developed and maintained enterprise-grade web applications for 15,000+ internal employees across Retail Banking and SME divisions.",
+    "summary": "Develop and enhance internal management applications and productivity tools for departments across the bank.",
     "stats": [
       {
-        "label": "Employees Served",
-        "value": "15,000+",
-        "suffix": ""
+        "label": "Employees served",
+        "value": "~10,000"
+      },
+      {
+        "label": "Units across the bank",
+        "value": "300"
       },
       {
         "label": "Years at HDBank",
-        "value": "3",
-        "suffix": "+"
-      },
-      {
-        "label": "Banking Platforms",
-        "value": "9",
-        "suffix": ""
+        "value": "~4"
       }
     ],
     "highlights": [
-      "Built enterprise applications serving 15,000+ employees",
-      "Standardized a reusable Ant Design component library across project modules",
-      "Optimized data fetching and caching with React Query for large data grids",
-      "Implemented Azure AD OAuth2 SSO + JWT refresh-token interceptors",
-      "Integrated Core Banking data sync and Excel import/export"
+      "Built and maintained internal management applications rolled out to about 10,000 employees across 300 units",
+      "Worked with Backend, QA/QC, BU and BA teams to analyze requirements, propose UI solutions and develop new systems",
+      "Improved performance with lazy loading, code splitting, memoization, infinite scroll and data caching",
+      "Strengthened frontend security: secure token storage, data masking, XSS prevention, access control and input validation",
+      "Deployed and configured applications on IIS servers for the UAT environment",
+      "Used AI tools (Claude, Antigravity, ChatGPT) for coding and code review"
     ],
     "techStack": [
       "React",
       "TypeScript",
       "Tailwind CSS",
       "React Query",
+      "React Hook Form",
       "Zustand",
       "Ant Design",
-      "Redux Toolkit",
-      "Azure AD"
+      "Axios",
+      "JWT",
+      "Azure AD OAuth2",
+      "i18n"
     ],
     "currentBadge": "Current",
     "contributionsTitle": "Key contributions",
@@ -131,20 +158,20 @@
         "detail": "OAuth2 sign-in"
       },
       {
-        "label": "JWT interceptor",
-        "detail": "Silent token refresh"
+        "label": "JWT",
+        "detail": "Refresh tokens"
       },
       {
-        "label": "Core Banking",
-        "detail": "Data synchronization"
+        "label": "RBAC",
+        "detail": "Route, role & feature access"
       },
       {
         "label": "React Query",
         "detail": "Fetching & caching"
       },
       {
-        "label": "Ant Design UI",
-        "detail": "Reusable components"
+        "label": "Forms & tables",
+        "detail": "React Hook Form, Ant Design"
       }
     ]
   },
@@ -152,7 +179,7 @@
     "sectionTitle": "Skills & Expertise",
     "groups": [
       {
-        "category": "Core Languages",
+        "category": "Programming languages",
         "items": [
           {
             "name": "TypeScript"
@@ -166,7 +193,7 @@
         ]
       },
       {
-        "category": "Frameworks & Libraries",
+        "category": "Frameworks & libraries",
         "items": [
           {
             "name": "React"
@@ -175,7 +202,7 @@
             "name": "Next.js"
           },
           {
-            "name": "Micro Front-end"
+            "name": "React Hook Form"
           },
           {
             "name": "jQuery"
@@ -183,7 +210,7 @@
         ]
       },
       {
-        "category": "Styling Systems",
+        "category": "UI & styling",
         "items": [
           {
             "name": "Tailwind CSS"
@@ -193,11 +220,14 @@
           },
           {
             "name": "Material UI"
+          },
+          {
+            "name": "Bootstrap 5"
           }
         ]
       },
       {
-        "category": "State & Data",
+        "category": "State & data",
         "items": [
           {
             "name": "React Query"
@@ -211,28 +241,65 @@
         ]
       },
       {
-        "category": "Tools & DevOps",
+        "category": "Auth & API integration",
+        "items": [
+          {
+            "name": "RESTful APIs"
+          },
+          {
+            "name": "Axios"
+          },
+          {
+            "name": "JWT"
+          },
+          {
+            "name": "Azure AD OAuth2"
+          },
+          {
+            "name": "i18n"
+          }
+        ]
+      },
+      {
+        "category": "Tools & processes",
         "items": [
           {
             "name": "GitFlow"
           },
           {
+            "name": "Jira"
+          },
+          {
+            "name": "Agile/Scrum"
+          },
+          {
             "name": "IIS Server"
           },
           {
-            "name": "Azure AD"
+            "name": "Vite / Webpack"
+          },
+          {
+            "name": "Claude"
+          },
+          {
+            "name": "ChatGPT"
+          },
+          {
+            "name": "Antigravity"
           }
         ]
       }
     ],
     "subtitle": "The tools I use day to day, grouped by what they do.",
     "hdbankLegend": "Used in production at HDBank",
-    "toolsCount": "tools"
+    "toolsCount": "tools",
+    "spoken": "Languages: Vietnamese (native) · English (professional working proficiency)",
+    "openDocs": "Open the docs"
   },
   "education": {
     "sectionTitle": "Education",
     "degree": "Bachelor of Information Technology",
-    "university": "HUTECH University",
+    "university": "Ho Chi Minh City University of Technology (HUTECH)",
     "location": "Ho Chi Minh City, Vietnam",
     "period": "2019 – 2023",
     "gpa": "8.35 / 10",
@@ -256,7 +323,7 @@
   "templates": {
     "trigger": "Seasonal theme",
     "auto": "Auto (by date)",
-    "default": "Default",
+    "default": "Classic",
     "xmas": "Christmas",
     "tet": "Lunar New Year"
   },
@@ -265,7 +332,13 @@
     "modeButton": "Switch light mode",
     "effectsOn": "Turn snow on",
     "effectsOff": "Turn snow off",
-    "effectsCode": "snow"
+    "effectsCode": "snow",
+    "decorHint": "Tap an ornament",
+    "fireOn": "Light the fire",
+    "fireOff": "Put out the fire",
+    "fireCode": "fireplace",
+    "cozyLine": "Stay a while, it's warm in here.",
+    "cozyHint": "Click a gift to open it · Click the fire to put it out or light it"
   },
   "tet": {
     "effectsOn": "Turn on falling blossoms",

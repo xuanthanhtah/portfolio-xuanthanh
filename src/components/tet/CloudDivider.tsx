@@ -1,16 +1,9 @@
-"use client";
-
 /**
  * CloudDivider — "mây cát tường" (auspicious cloud) ornament between CV
- * sections. Renders only for the tet template; null otherwise, so it can sit in
- * the server-rendered page unconditionally.
+ * sections (tet template, see SeasonDivider).
  */
 
-import { useTemplate } from "@/lib/template-store";
-
 export function CloudDivider() {
-  if (useTemplate() !== "tet") return null;
-
   return (
     <div aria-hidden="true" className="flex items-center gap-3 px-8 py-2 text-[#C8102E] dark:text-[#E8B83A]">
       <span className="h-px flex-1 bg-gradient-to-r from-transparent to-current opacity-40" />

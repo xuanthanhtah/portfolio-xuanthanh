@@ -3,33 +3,13 @@
 /**
  * Lanterns — red paper lanterns hanging from the top of the hero (tet template).
  *
- * Motion (all transform-only, no layout):
- * - idle: slow CSS sway, each lantern on its own phase
- * - scroll: page scroll velocity tilts them (useVelocity → spring), like wind
- * - hover / tap: an impulse that rings out on a soft spring
- * Reduced motion: lanterns hang still.
+ * The swinging itself (idle, scroll wind, hover kick) lives in ui/swing.
  */
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-  type MotionValue,
-} from "framer-motion";
 import { useId } from "react";
+import { Swing, useScrollTilt, type SwingSpec } from "@/components/ui/swing";
 
-interface LanternSpec {
-  left: string;
-  scale: number;
-  cord: number; // extra px of cord above the lantern
-  delay: number; // idle sway phase (s)
-  className?: string;
-}
-
-const LANTERNS: LanternSpec[] = [
+const LANTERNS: SwingSpec[] = [
   { left: "24%", scale: 0.72, cord: 6, delay: 0, className: "hidden sm:block" },
   { left: "42%", scale: 0.88, cord: 0, delay: 1.1 },
   { left: "61%", scale: 0.66, cord: 14, delay: 0.5, className: "hidden md:block" },
@@ -87,50 +67,16 @@ function LanternSvg({ id }: { id: string }) {
   );
 }
 
-function Lantern({ spec, scrollTilt }: { spec: LanternSpec; scrollTilt: MotionValue<number> }) {
-  const id = useId().replace(/:/g, "");
-  const reduce = useReducedMotion();
-  // Low damping → the lantern rings back and forth a few times after a kick
-  const kick = useSpring(0, { stiffness: 60, damping: 4, mass: 0.6 });
-  // Bigger lanterns tilt a little less in the "wind"
-  const rotate = useTransform(() => scrollTilt.get() * (1.2 - spec.scale * 0.4) + kick.get());
-
-  const ring = (dir: number) => {
-    if (reduce) return;
-    kick.jump(dir * 14);
-    kick.set(0);
-  };
-
-  return (
-    <motion.div
-      className={`absolute top-0 origin-top pointer-events-auto cursor-pointer ${spec.className ?? ""}`}
-      style={{ left: spec.left, rotate: reduce ? 0 : rotate, scale: spec.scale, paddingTop: spec.cord }}
-      onPointerEnter={(e) => ring(e.movementX >= 0 ? 1 : -1)}
-      onClick={() => ring(Math.random() > 0.5 ? 1 : -1)}
-    >
-      {spec.cord > 0 && (
-        <span className="absolute left-1/2 top-0 w-px -translate-x-1/2 bg-[#B7841C]" style={{ height: spec.cord }} />
-      )}
-      <div
-        className="origin-top motion-safe:animate-[lantern-idle_4.5s_ease-in-out_infinite]"
-        style={{ animationDelay: `-${spec.delay}s` }}
-      >
-        <LanternSvg id={id} />
-      </div>
-    </motion.div>
-  );
-}
-
 export function Lanterns({ hint }: { hint: string }) {
-  const { scrollY } = useScroll();
-  const velocity = useVelocity(scrollY);
-  const tiltTarget = useTransform(velocity, [-2500, 0, 2500], [12, 0, -12], { clamp: true });
-  const scrollTilt = useSpring(tiltTarget, { stiffness: 40, damping: 6 });
+  const id = useId().replace(/:/g, "");
+  const scrollTilt = useScrollTilt();
 
   return (
     <div className="absolute inset-x-0 top-0 h-0 z-30 pointer-events-none" title={hint}>
-      {LANTERNS.map((spec) => (
-        <Lantern key={spec.left} spec={spec} scrollTilt={scrollTilt} />
+      {LANTERNS.map((spec, i) => (
+        <Swing key={spec.left} spec={spec} scrollTilt={scrollTilt} cordColor="#B7841C">
+          <LanternSvg id={`${id}-${i}`} />
+        </Swing>
       ))}
     </div>
   );

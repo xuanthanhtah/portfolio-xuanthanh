@@ -27,7 +27,7 @@ export function ConsoleGreeting({ email, cvUrl }: { email: string; cvUrl: string
       `${mono};${accent}`
     );
     console.log(
-      `%c> whoami\n%cLe Xuan Thanh — Frontend Developer @ HDBank\n%c> contact\n%c${email}\n%c> cv\n%c${cvUrl}`,
+      `%c> whoami\n%cLe Xuan Thanh — Frontend Developer @ HDBank\n%c> contact\n%c${email}\n%c> cv\n%c${new URL(cvUrl, window.location.origin).href}`,
       `${mono};${muted}`,
       `${mono};color:inherit`,
       `${mono};${muted}`,

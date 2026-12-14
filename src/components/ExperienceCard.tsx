@@ -1,16 +1,16 @@
 "use client";
 
 /**
- * ExperienceCard — HD Bank work experience
+ * ExperienceCard — HDBank work experience
  *
  * Everything a recruiter needs is visible without clicking:
  * header (company / role / period / location) → summary → CV-backed stats →
- * contributions + key projects → tech stack → auth & data flow strip.
+ * contributions → projects in detail → tech stack → auth & data flow strip.
  * Entrance animation is a light staggered fade, disabled for reduced motion.
  */
 
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { CalendarDays, MapPin, ArrowRight, ChevronRight } from "lucide-react";
+import { CalendarDays, MapPin, ArrowRight, ChevronRight, CircleCheck } from "lucide-react";
 import { TechIcon } from "@/components/ui/tech-icon";
 import { Dictionary } from "@/lib/dictionary";
 
@@ -129,61 +129,74 @@ export function ExperienceCard({ dict }: ExperienceCardProps) {
               <dt className="mt-1 text-[11px] md:text-xs font-medium text-neutral-500 dark:text-neutral-400 leading-snug">
                 {stat.label}
               </dt>
-              <dd className="text-2xl md:text-4xl font-extrabold tracking-tight text-neutral-900 dark:text-white tabular-nums">
+              <dd className="text-sm min-[400px]:text-lg sm:text-2xl md:text-4xl font-extrabold tracking-tight text-neutral-900 dark:text-white tabular-nums">
                 {stat.value}
-                <span className="text-accent-light dark:text-accent-dark">{stat.suffix}</span>
               </dd>
             </div>
           ))}
         </motion.dl>
 
-        {/* ── Contributions + Projects ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-12 mb-12">
-          <motion.div variants={item} className="lg:col-span-3">
-            <SubHeading>{exp.contributionsTitle}</SubHeading>
-            <ol className="flex flex-col">
-              {exp.highlights.map((text, i) => (
-                <li
-                  key={text}
-                  className="group flex gap-4 py-3 border-t first:border-t-0 border-neutral-200/60 dark:border-neutral-800/70"
-                >
-                  <span className="font-mono text-xs font-semibold text-neutral-400 dark:text-neutral-500 pt-0.5 w-5 shrink-0 tabular-nums group-hover:text-accent-light dark:group-hover:text-accent-dark transition-colors">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm md:text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
-                    {text}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </motion.div>
+        {/* ── Contributions ── */}
+        <motion.div variants={item} className="mb-12">
+          <SubHeading>{exp.contributionsTitle}</SubHeading>
+          <ol className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
+            {exp.highlights.map((text, i) => (
+              <li
+                key={text}
+                className="group flex gap-4 py-3 border-t border-neutral-200/60 dark:border-neutral-800/70"
+              >
+                <span className="font-mono text-xs font-semibold text-neutral-400 dark:text-neutral-500 pt-0.5 w-5 shrink-0 tabular-nums group-hover:text-accent-light dark:group-hover:text-accent-dark transition-colors">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-sm md:text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+                  {text}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </motion.div>
 
-          <motion.div variants={item} className="lg:col-span-2">
-            <SubHeading>{exp.projectsTitle}</SubHeading>
-            <ol className="relative flex flex-col gap-5 pl-5 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-neutral-200 dark:before:bg-neutral-800">
-              {projects.map((p) => {
-                const [role, domain] = p.category.split("|").map((s) => s.trim());
-                return (
-                  <li key={p.id} className="relative">
-                    <span
-                      className="absolute -left-5 top-1.5 w-[11px] h-[11px] rounded-full border-2 border-accent-light dark:border-accent-dark bg-white dark:bg-neutral-950"
-                      aria-hidden="true"
-                    />
-                    <span className="font-mono text-[11px] font-semibold text-neutral-400 dark:text-neutral-500">
-                      {p.year}
-                    </span>
-                    <p className="text-sm font-semibold text-neutral-900 dark:text-white leading-snug mt-0.5">
-                      {p.title}
-                    </p>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                      {domain ?? role}
-                    </p>
-                  </li>
-                );
-              })}
-            </ol>
-          </motion.div>
-        </div>
+        {/* ── Projects ── */}
+        <motion.div variants={item} className="mb-12">
+          <SubHeading>{exp.projectsTitle}</SubHeading>
+          <ol className="relative flex flex-col gap-10 pl-7 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-neutral-200 dark:before:bg-neutral-800">
+            {projects.map((p) => (
+              <li key={p.id} className="relative">
+                <span
+                  className="absolute -left-7 top-1 w-[11px] h-[11px] rounded-full border-2 border-accent-light dark:border-accent-dark bg-white dark:bg-neutral-950"
+                  aria-hidden="true"
+                />
+                <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">
+                  <span>{p.year}</span>
+                  {p.team && <span>{p.team}</span>}
+                </p>
+                <h5 className="text-base md:text-lg font-bold text-neutral-900 dark:text-white leading-snug mt-1.5">
+                  {p.title}
+                </h5>
+                <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 mt-1.5 max-w-3xl">
+                  {p.description}
+                </p>
+                <ul className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-2">
+                  {p.points.map((point) => (
+                    <li key={point} className="flex gap-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+                      <span
+                        className="mt-[9px] w-1 h-1 rounded-full bg-accent-light dark:bg-accent-dark shrink-0"
+                        aria-hidden="true"
+                      />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+                {p.result && (
+                  <p className="mt-4 flex gap-2.5 text-sm font-semibold leading-relaxed text-neutral-900 dark:text-white max-w-3xl">
+                    <CircleCheck className="w-4 h-4 mt-[3px] shrink-0 text-[#5E7A6C] dark:text-accent-dark" aria-hidden="true" />
+                    {p.result}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </motion.div>
 
         {/* ── Tech stack ── */}
         <motion.div variants={item} className="mb-10">

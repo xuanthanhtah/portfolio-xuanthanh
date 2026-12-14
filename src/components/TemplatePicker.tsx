@@ -3,7 +3,7 @@
 /**
  * TemplatePicker — nav button + menu for the seasonal template.
  * "Auto" follows the calendar (Christmas in December, Tết around Lunar New Year);
- * picking a template pins it on this device until "Auto" is chosen again.
+ * picking a template pins it for this visit only; the next visit is "Auto" again.
  */
 
 import { useEffect, useRef, useState } from "react";

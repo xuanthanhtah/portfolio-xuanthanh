@@ -8,5 +8,8 @@ export type Template = (typeof TEMPLATES)[number];
 /** What the visitor picked: a fixed template, or "auto" = follow the calendar. */
 export type TemplateChoice = Template | "auto";
 
-/** localStorage key of a fixed pick. Absent = "auto". */
+/**
+ * sessionStorage key of a fixed pick. Absent = "auto". Per visit on purpose:
+ * every new visit starts on the template for today's date.
+ */
 export const CHOICE_KEY = "template-choice";

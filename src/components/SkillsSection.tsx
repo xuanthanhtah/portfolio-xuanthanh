@@ -4,7 +4,7 @@
  * SkillsSection — Skills & Expertise
  *
  * Scannable bento grid of skill groups (from the dictionary),
- * each skill with an inline brand icon. A toggle dims everything not used in
+ * each skill with an inline brand icon, linking to its official docs. A toggle dims everything not used in
  * production at HDBank (derived from experience.techStack — no invented data).
  */
 
@@ -15,21 +15,15 @@ import {
   Layers,
   Palette,
   Database,
+  ShieldCheck,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { TechIcon } from "@/components/ui/tech-icon";
+import { getTechDocs } from "@/lib/tech-docs";
 import { Dictionary } from "@/lib/dictionary";
 
-const GROUP_ICONS: LucideIcon[] = [CodeXml, Layers, Palette, Database, Wrench];
-// 6-column bento on large screens: two wide cards on top, three below.
-const GROUP_SPANS = [
-  "lg:col-span-3",
-  "lg:col-span-3",
-  "lg:col-span-2",
-  "lg:col-span-2",
-  "sm:col-span-2 lg:col-span-2",
-];
+const GROUP_ICONS: LucideIcon[] = [CodeXml, Layers, Palette, Database, ShieldCheck, Wrench];
 
 interface SkillsSectionProps {
   dict: Dictionary;
@@ -95,7 +89,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, margin: "-60px" }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4"
       >
         {skills.groups.map((group, gi) => {
           const GroupIcon = GROUP_ICONS[gi] ?? CodeXml;
@@ -103,7 +97,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
             <motion.li
               key={group.category}
               variants={item}
-              className={`rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4 md:p-5 ${GROUP_SPANS[gi] ?? "lg:col-span-2"}`}
+              className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4 md:p-5"
             >
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -124,31 +118,36 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
                   const used = usedAtHdbank.has(skill.name.toLowerCase());
                   const dimmed = focusHdbank && !used;
                   return (
-                    <li
-                      key={skill.name}
-                      className={`group inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-lg border text-[13px] font-medium transition-all duration-300 ${
-                        dimmed ? "opacity-30" : "opacity-100"
-                      } ${
-                        used
-                          ? "border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200"
-                          : "border-neutral-200/70 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 text-neutral-700 dark:text-neutral-300"
-                      }`}
-                    >
-                      <span className="text-neutral-500 dark:text-neutral-400 group-hover:hidden">
-                        <TechIcon name={skill.name} className="w-4 h-4" />
-                      </span>
-                      <span className="hidden group-hover:inline">
-                        <TechIcon name={skill.name} className="w-4 h-4" colored />
-                      </span>
-                      {skill.name}
-                      {used && (
-                        <span
-                          className="w-1.5 h-1.5 rounded-full bg-accent-light dark:bg-accent-dark"
-                          title={skills.hdbankLegend}
-                        >
-                          <span className="sr-only">{skills.hdbankLegend}</span>
+                    <li key={skill.name}>
+                      <a
+                        href={getTechDocs(skill.name)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${skills.openDocs}: ${skill.name}`}
+                        className={`group inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-lg border text-[13px] font-medium transition-all duration-300 hover:border-accent-light dark:hover:border-accent-dark hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light ${
+                          dimmed ? "opacity-30" : "opacity-100"
+                        } ${
+                          used
+                            ? "border-neutral-200 dark:border-neutral-700/80 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200"
+                            : "border-neutral-200/70 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/40 text-neutral-700 dark:text-neutral-300"
+                        }`}
+                      >
+                        <span className="text-neutral-500 dark:text-neutral-400 group-hover:hidden">
+                          <TechIcon name={skill.name} className="w-4 h-4" />
                         </span>
-                      )}
+                        <span className="hidden group-hover:inline">
+                          <TechIcon name={skill.name} className="w-4 h-4" colored />
+                        </span>
+                        {skill.name}
+                        {used && (
+                          <span
+                            className="w-1.5 h-1.5 rounded-full bg-accent-light dark:bg-accent-dark"
+                            title={skills.hdbankLegend}
+                          >
+                            <span className="sr-only">{skills.hdbankLegend}</span>
+                          </span>
+                        )}
+                      </a>
                     </li>
                   );
                 })}
@@ -157,6 +156,8 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
           );
         })}
       </motion.ul>
+
+      <p className="mt-5 text-sm text-neutral-600 dark:text-neutral-400">{skills.spoken}</p>
     </section>
   );
 }

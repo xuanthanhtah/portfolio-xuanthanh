@@ -9,6 +9,7 @@
  *   animated per frame (twinkle / chase / breathe) → picked up by Bloom
  * - Only 3 real point lights travel along the garland + a warm star light;
  *   everything else glows through emissive color + Bloom (cheap, looks rich)
+ * - Trimmings: gold bead garland, red/gold/ivory baubles, candy canes, gifts
  * - Ornaments use tech brand colors; hover shows the tech name
  * - Drag to rotate (PresentationControls), click the tree to switch light mode
  * - Perf: seeded geometry (built once), frameloop pauses off-screen,
@@ -41,7 +42,7 @@ const TIERS = [
 const TREE_TOP = TIERS[4].y + TIERS[4].h; // ≈ 2.04
 const GROUND_Y = -1.75;
 
-const BULB_COLORS = ["#ffd27a", "#ff6b6b", "#9DB3A7", "#7ab8ff", "#fff4e0"];
+const BULB_COLORS = ["#ffd27a", "#ff5b4d", "#ffb347", "#5fd08a", "#fff0d0"];
 const ORNAMENTS = [
   { name: "React", color: "#61DAFB" },
   { name: "TypeScript", color: "#3178C6" },
@@ -237,7 +238,7 @@ function Lights({ mode, boost, animate }: { mode: LightMode; boost: number; anim
           ref={(el) => {
             travelRefs.current[j] = el;
           }}
-          color={["#ffcf8a", "#ff8a7a", "#9fd0ff"][j]}
+          color={["#ffcf8a", "#ff8a7a", "#ffb36b"][j]}
           intensity={2.2}
           distance={2.2}
           decay={2}
@@ -349,6 +350,103 @@ function Ornaments() {
   );
 }
 
+// ─── Trimmings: bead garland, plain baubles, candy canes ──────────────────────
+const BEADS = 340;
+const BEAD_TURNS = 5.5;
+const BAUBLES = 34;
+const BAUBLE_COLORS = ["#c0392f", "#e0a63c", "#fff1d6", "#8e1f1a"];
+const CANES = 9;
+
+/** Point on (or just outside) the foliage at height y and angle a. */
+function onTree(y: number, a: number, out: number) {
+  const r = radiusAt(y) * 0.95 + out;
+  return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+}
+
+function Trimmings() {
+  const beadsRef = useRef<THREE.InstancedMesh>(null);
+  const baublesRef = useRef<THREE.InstancedMesh>(null);
+
+  useLayoutEffect(() => {
+    const beads = beadsRef.current;
+    const baubles = baublesRef.current;
+    if (!beads || !baubles) return;
+    const m = new THREE.Matrix4();
+    const y0 = TIERS[0].y + 0.2;
+    const span = TREE_TOP - 0.3 - y0;
+
+    for (let i = 0; i < BEADS; i++) {
+      // sqrt: even spacing along the rope although the tree narrows upwards
+      const u = 1 - Math.sqrt(1 - i / BEADS);
+      // Winds against the light garland, so the two cross instead of overlapping
+      m.setPosition(onTree(y0 + u * span, -u * BEAD_TURNS * Math.PI * 2, 0.05));
+      beads.setMatrixAt(i, m);
+    }
+    beads.instanceMatrix.needsUpdate = true;
+    beads.computeBoundingSphere();
+
+    const rand = mulberry32(2412);
+    const color = new THREE.Color();
+    for (let i = 0; i < BAUBLES; i++) {
+      const u = 1 - Math.sqrt(1 - (i + 0.5) / BAUBLES);
+      const scale = 0.065 + rand() * 0.035;
+      m.makeScale(scale, scale, scale);
+      m.setPosition(onTree(y0 - 0.05 + u * span, i * 2.39996 + 1, 0.02));
+      baubles.setMatrixAt(i, m);
+      baubles.setColorAt(i, color.set(BAUBLE_COLORS[i % BAUBLE_COLORS.length]));
+    }
+    baubles.instanceMatrix.needsUpdate = true;
+    if (baubles.instanceColor) baubles.instanceColor.needsUpdate = true;
+    baubles.computeBoundingSphere();
+  }, []);
+
+  const cane = useMemo(() => {
+    const points = [[0, -0.16], [0, 0], [0, 0.1], [0.03, 0.155], [0.08, 0.165], [0.12, 0.12], [0.12, 0.08]];
+    const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)));
+    const geometry = new THREE.TubeGeometry(curve, 28, 0.022, 8);
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 16;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#fff6e8";
+    ctx.fillRect(0, 0, 128, 16);
+    ctx.fillStyle = "#c0392f";
+    for (let x = 0; x < 128; x += 16) ctx.fillRect(x, 0, 8, 16);
+    const map = new THREE.CanvasTexture(c);
+    map.colorSpace = THREE.SRGBColorSpace;
+    return { geometry, map };
+  }, []);
+  useEffect(
+    () => () => {
+      cane.geometry.dispose();
+      cane.map.dispose();
+    },
+    [cane]
+  );
+
+  return (
+    <group>
+      <instancedMesh ref={beadsRef} args={[undefined, undefined, BEADS]}>
+        <sphereGeometry args={[0.021, 8, 8]} />
+        <meshStandardMaterial color="#f0bd55" metalness={0.75} roughness={0.25} emissive="#7a4a08" emissiveIntensity={0.5} />
+      </instancedMesh>
+      <instancedMesh ref={baublesRef} args={[undefined, undefined, BAUBLES]}>
+        <sphereGeometry args={[1, 18, 18]} />
+        <meshStandardMaterial metalness={0.55} roughness={0.22} envMapIntensity={1.3} />
+      </instancedMesh>
+      {Array.from({ length: CANES }, (_, i) => {
+        const a = i * 2.39996 + 2.2;
+        const p = onTree(TIERS[0].y + 0.3 + (i / CANES) * 2.5, a, 0.08);
+        return (
+          <mesh key={i} geometry={cane.geometry} position={p} rotation={[0, Math.PI / 2 - a, 0.12]} scale={1.15}>
+            <meshStandardMaterial map={cane.map} roughness={0.35} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
 // ─── Gifts + ground ───────────────────────────────────────────────────────────
 function Gift({ position, size, color, ribbon }: { position: [number, number, number]; size: number; color: string; ribbon: string }) {
   return (
@@ -365,6 +463,13 @@ function Gift({ position, size, color, ribbon }: { position: [number, number, nu
         <boxGeometry args={[size * 0.18, size * 1.02, size * 1.02]} />
         <meshStandardMaterial color={ribbon} metalness={0.4} roughness={0.35} />
       </mesh>
+      {/* Bow */}
+      {[-1, 1].map((side) => (
+        <mesh key={side} position={[side * size * 0.17, size * 0.6, 0]} rotation={[0, 0, side * -0.5]} scale={[1, 0.6, 1]}>
+          <torusGeometry args={[size * 0.16, size * 0.05, 8, 18]} />
+          <meshStandardMaterial color={ribbon} metalness={0.4} roughness={0.35} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -386,7 +491,7 @@ function Ground({ isDark }: { isDark: boolean }) {
   return (
     <group position={[0, GROUND_Y, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.6, 48]} />
+        <circleGeometry args={[2.1, 48]} />
         <meshStandardMaterial
           color={isDark ? "#d9e6e1" : "#f4f8f6"}
           roughness={1}
@@ -396,9 +501,12 @@ function Ground({ isDark }: { isDark: boolean }) {
         />
       </mesh>
       <ContactShadows position={[0, 0.01, 0]} opacity={isDark ? 0.6 : 0.35} scale={5} blur={2.6} far={3.5} frames={1} />
-      <Gift position={[0.62, 0.14, 0.55]} size={0.28} color="#b93a3a" ribbon="#e9c46a" />
-      <Gift position={[-0.55, 0.11, 0.62]} size={0.22} color="#2b5d8a" ribbon="#e5e7eb" />
-      <Gift position={[0.08, 0.09, 0.85]} size={0.18} color="#5e7a6c" ribbon="#ffd27a" />
+      <Gift position={[0.78, 0.17, 0.95]} size={0.34} color="#b5382e" ribbon="#e9b44c" />
+      <Gift position={[-0.72, 0.14, 1.05]} size={0.28} color="#2f6e4b" ribbon="#fff1d6" />
+      <Gift position={[0.06, 0.12, 1.3]} size={0.24} color="#e0a63c" ribbon="#b5382e" />
+      <Gift position={[1.25, 0.11, 0.5]} size={0.22} color="#ead9bc" ribbon="#2f6e4b" />
+      <Gift position={[-1.2, 0.17, 0.55]} size={0.34} color="#8e2a22" ribbon="#e9b44c" />
+      <Gift position={[-0.3, 0.09, 1.45]} size={0.18} color="#b5382e" ribbon="#fff1d6" />
     </group>
   );
 }
@@ -464,6 +572,7 @@ function Tree({
         <Lights mode={mode} boost={isDark ? 3.2 : 2} animate={animate} />
         <Star animate={animate} />
         <Ornaments />
+        <Trimmings />
       </group>
       <Ground isDark={isDark} />
     </PresentationControls>
@@ -501,15 +610,16 @@ export default function ChristmasTreeScene({ isDark, mode, onCycleMode }: Christ
 
   // The Bloom pass drops canvas alpha, so paint the page background colour
   // instead and feather the edges with a CSS mask to blend into the page.
-  const bg = isDark ? "#090A0C" : "#FAFAFA";
-  const feather =
-    "radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%)";
+  const bg = isDark ? "#0D1512" : "#FBF4E8"; // --color-bg-* of the xmas palette
+  const feather = ["right", "bottom"]
+    .map((side) => `linear-gradient(to ${side}, transparent, #000 14%, #000 82%, transparent)`)
+    .join(", ");
 
   return (
     <div
       ref={wrapRef}
       className="absolute inset-0"
-      style={{ maskImage: feather, WebkitMaskImage: feather }}
+      style={{ maskImage: feather, maskComposite: "intersect" }}
     >
       <Canvas
         frameloop={visible && animate ? "always" : "demand"}
@@ -526,13 +636,13 @@ export default function ChristmasTreeScene({ isDark, mode, onCycleMode }: Christ
         <PerformanceMonitor onDecline={() => setDegraded(true)} />
 
         <ambientLight intensity={isDark ? 0.18 : 0.55} />
-        <hemisphereLight args={["#bcd6ff", "#1b2a22", isDark ? 0.5 : 0.9]} />
-        <directionalLight position={[-3, 5, 4]} intensity={isDark ? 0.9 : 1.6} color="#dfe9ff" />
+        <hemisphereLight args={["#ffe2bd", "#2a2018", isDark ? 0.55 : 0.9]} />
+        <directionalLight position={[-3, 5, 4]} intensity={isDark ? 0.9 : 1.6} color="#fff0dc" />
 
         {/* Local light rig for ornament reflections — no HDR download */}
         <Environment resolution={64} frames={1}>
           <Lightformer form="ring" intensity={2} color="#ffd9a0" position={[0, 3, -4]} scale={3} />
-          <Lightformer form="rect" intensity={1.5} color="#cfe0ff" position={[-4, 1, 2]} scale={[2, 4, 1]} />
+          <Lightformer form="rect" intensity={1.5} color="#ffe6c4" position={[-4, 1, 2]} scale={[2, 4, 1]} />
           <Lightformer form="rect" intensity={1} color="#9DB3A7" position={[4, 0, 2]} scale={[2, 3, 1]} />
         </Environment>
 
