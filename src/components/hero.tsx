@@ -191,11 +191,11 @@ export function Hero({ dict }: HeroProps) {
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
-            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 select-none"
+            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 mb-12 select-none"
           >
             <LionDanceScene isDark={resolvedTheme !== "light"} mood={lionMood} />
             {/* Dev-flavoured caption: the live state of the scene, as code */}
-            <div className="absolute left-6 sm:left-2 bottom-1 flex flex-col items-start gap-1 pointer-events-none">
+            <div className="absolute left-6 sm:left-2 top-full flex flex-col items-start gap-1 pointer-events-none">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
