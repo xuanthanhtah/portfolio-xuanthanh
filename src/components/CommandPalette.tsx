@@ -12,7 +12,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
@@ -36,7 +35,6 @@ import {
 import { siGithub } from "simple-icons";
 import { Dictionary } from "@/lib/dictionary";
 import {
-  localeHref,
   setEffectsEnabled,
   setTemplateChoice,
   useEffectsEnabled,
@@ -44,7 +42,7 @@ import {
   useTemplateChoice,
 } from "@/lib/template-store";
 import { CV_URL } from "@/lib/links";
-import { rememberLocale } from "@/lib/locale-cookie";
+import { switchLocale, useLocale } from "@/lib/locale";
 import { TEMPLATE_CHOICES, TEMPLATE_ICONS } from "@/components/TemplatePicker";
 import { templateConfig } from "@/templates/registry";
 import { OPEN_PALETTE_EVENT } from "@/components/PaletteTrigger";
@@ -121,14 +119,12 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
 
-  const router = useRouter();
-  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const { effects, dictKey } = templateConfig(useTemplate());
   const effectsOn = useEffectsEnabled();
   const templateChoice = useTemplateChoice();
 
-  const locale = pathname.split("/")[1] === "vi" ? "vi" : "en";
+  const locale = useLocale();
   const isDark = resolvedTheme !== "light";
 
   const close = useCallback(() => setOpen(false), []);
@@ -206,10 +202,8 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
         icon: Languages,
         hint: locale === "en" ? "VI" : "EN",
         run: () => {
-          const next = locale === "en" ? "vi" : "en";
-          rememberLocale(next);
           close();
-          router.push(localeHref(pathname, next));
+          switchLocale(locale === "en" ? "vi" : "en");
         },
       },
       ...TEMPLATE_CHOICES.filter((c) => c !== templateChoice).map((c) => ({
@@ -271,7 +265,7 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
         },
       },
     ];
-  }, [p, isDark, locale, pathname, router, effects, dictKey, dict, effectsOn, templateChoice, copied, setTheme, close]);
+  }, [p, isDark, locale, effects, dictKey, dict, effectsOn, templateChoice, copied, setTheme, close]);
 
   const searching = query.trim() !== "";
 

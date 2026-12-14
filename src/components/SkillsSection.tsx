@@ -95,7 +95,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
           const GroupIcon = GROUP_ICONS[gi] ?? CodeXml;
           return (
             <motion.li
-              key={group.category}
+              key={gi}
               variants={item}
               className="rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 p-4 md:p-5"
             >

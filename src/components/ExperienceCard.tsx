@@ -121,9 +121,9 @@ export function ExperienceCard({ dict }: ExperienceCardProps) {
 
         {/* ── Stats ── */}
         <motion.dl variants={item} className="grid grid-cols-3 gap-3 md:gap-4 mb-12">
-          {exp.stats.map((stat) => (
+          {exp.stats.map((stat, i) => (
             <div
-              key={stat.label}
+              key={i}
               className="flex flex-col-reverse justify-end rounded-2xl border border-neutral-200/70 dark:border-neutral-800 bg-white/70 dark:bg-neutral-900/50 px-3 py-4 md:px-5 md:py-5"
             >
               <dt className="mt-1 text-[11px] md:text-xs font-medium text-neutral-500 dark:text-neutral-400 leading-snug">
@@ -142,7 +142,7 @@ export function ExperienceCard({ dict }: ExperienceCardProps) {
           <ol className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-12">
             {exp.highlights.map((text, i) => (
               <li
-                key={text}
+                key={i}
                 className="group flex gap-4 py-3 border-t border-neutral-200/60 dark:border-neutral-800/70"
               >
                 <span className="font-mono text-xs font-semibold text-neutral-400 dark:text-neutral-500 pt-0.5 w-5 shrink-0 tabular-nums group-hover:text-accent-light dark:group-hover:text-accent-dark transition-colors">
@@ -177,8 +177,8 @@ export function ExperienceCard({ dict }: ExperienceCardProps) {
                   {p.description}
                 </p>
                 <ul className="mt-3 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-2">
-                  {p.points.map((point) => (
-                    <li key={point} className="flex gap-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+                  {p.points.map((point, i) => (
+                    <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
                       <span
                         className="mt-[9px] w-1 h-1 rounded-full bg-accent-light dark:bg-accent-dark shrink-0"
                         aria-hidden="true"
@@ -227,7 +227,7 @@ export function ExperienceCard({ dict }: ExperienceCardProps) {
           <SubHeading>{exp.flowTitle}</SubHeading>
           <ol className="flex flex-col md:flex-row md:items-stretch gap-0">
             {exp.flow.map((step, i) => (
-              <li key={step.label} className="flex flex-col md:flex-row md:items-center md:flex-1 min-w-0">
+              <li key={i} className="flex flex-col md:flex-row md:items-center md:flex-1 min-w-0">
                 <div className="flex-1 self-stretch min-w-0 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200/70 dark:border-neutral-800 px-3 py-2.5">
                   <p className="text-xs font-bold text-neutral-900 dark:text-white leading-snug">
                     {step.label}

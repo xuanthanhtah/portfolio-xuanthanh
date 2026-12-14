@@ -1,20 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Globe, ChevronDown } from "lucide-react";
-import { localeHref } from "@/lib/template-store";
-import { rememberLocale } from "@/lib/locale-cookie";
+import type { Locale } from "@/lib/dictionary";
+import { switchLocale, useLocale } from "@/lib/locale";
 
 export function LanguageSwitcher() {
-  const pathname = usePathname();
-  const router = useRouter();
+  const currentLocale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Parse active locale from pathname (e.g., /en/about -> en)
-  const currentLocale = pathname.split("/")[1] || "en";
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -26,15 +21,9 @@ export function LanguageSwitcher() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLocaleChange = (newLocale: string) => {
-    if (newLocale === currentLocale) return;
-
-    // Set preference cookie to preserve choice
-    rememberLocale(newLocale);
-
-    // Replace the locale segment, keeping ?template=… so the theme pack survives
+  const handleLocaleChange = (newLocale: Locale) => {
     setIsOpen(false);
-    router.push(localeHref(pathname, newLocale));
+    if (newLocale !== currentLocale) switchLocale(newLocale);
   };
 
   const dropdownVariants: Variants = {
@@ -59,7 +48,7 @@ export function LanguageSwitcher() {
     },
   };
 
-  const languages = [
+  const languages: { code: Locale; name: string }[] = [
     { code: "en", name: "English" },
     { code: "vi", name: "Tiếng Việt" },
   ];
