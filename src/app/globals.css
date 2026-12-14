@@ -189,3 +189,75 @@ a {
 }
 
 
+
+/* ─── Template: Tết (?template=tet) ──────────────────────────────────────────
+ * Overrides the theme tokens on <html data-template="tet"> (set before first
+ * paint by the inline script in layout). Tailwind v4 utilities read these vars,
+ * so every `text-accent-*` / `bg-card-*` etc. picks the Tết palette up.
+ * Light: cream paper + đỏ son accent. Dark: lacquer red-black + vàng kim accent.
+ */
+html[data-template="tet"] {
+  --color-bg-light: #FFF8EE;
+  --color-text-light: #22140F;
+  --color-accent-light: #C8102E;
+  --color-card-light: #FFFDF8;
+  --color-border-light: rgba(140, 30, 20, 0.12);
+
+  --color-bg-dark: #120A0B;
+  --color-text-dark: #F3E8DF;
+  --color-accent-dark: #E8B83A;
+  --color-card-dark: #1C1012;
+  --color-border-dark: rgba(232, 184, 58, 0.12);
+
+  --tet-red: #C8102E;
+  --tet-red-deep: #8E0B20;
+  --tet-gold: #E8B83A;
+  --tet-gold-soft: #F6D77A;
+}
+
+/* Warm glow from the top of the page, like light through red paper lanterns */
+html[data-template="tet"] body {
+  background-image: radial-gradient(ellipse 90% 55% at 50% -8%, rgba(200, 16, 46, 0.10), transparent 65%);
+  background-repeat: no-repeat;
+}
+html[data-template="tet"].dark body {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(200, 16, 46, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 40% at 85% 20%, rgba(232, 184, 58, 0.06), transparent 70%);
+}
+
+html[data-template="tet"] .bg-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(200, 16, 46, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 16, 46, 0.035) 1px, transparent 1px);
+}
+html[data-template="tet"].dark .bg-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(232, 184, 58, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 184, 58, 0.025) 1px, transparent 1px);
+}
+
+html[data-template="tet"] .cv-sheet {
+  background: rgba(255, 252, 245, 0.7);
+  border-color: rgba(200, 16, 46, 0.10);
+}
+html[data-template="tet"].dark .cv-sheet {
+  background: rgba(24, 12, 14, 0.74);
+  border-color: rgba(232, 184, 58, 0.10);
+}
+
+html[data-template="tet"] .glow-on-hover:hover {
+  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.25), 0 8px 32px rgba(200, 16, 46, 0.10);
+}
+html[data-template="tet"].dark .glow-on-hover:hover {
+  box-shadow: 0 0 0 1px rgba(232, 184, 58, 0.25), 0 8px 32px rgba(232, 184, 58, 0.08);
+}
+
+html[data-template="tet"] ::-webkit-scrollbar-thumb { background: rgba(200, 16, 46, 0.25); }
+html[data-template="tet"].dark ::-webkit-scrollbar-thumb { background: rgba(232, 184, 58, 0.25); }
+
+/* Lantern sway (CSS fallback idle motion; JS adds impulses on hover / scroll) */
+@keyframes lantern-idle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}

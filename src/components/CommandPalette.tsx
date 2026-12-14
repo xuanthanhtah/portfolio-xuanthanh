@@ -25,6 +25,7 @@ import {
   Sun,
   Languages,
   Snowflake,
+  Flower2,
   Copy,
   Check,
   FileText,
@@ -34,7 +35,17 @@ import {
 } from "lucide-react";
 import { siGithub } from "simple-icons";
 import { Dictionary } from "@/lib/dictionary";
-import { localeHref, setSnowEnabled, useSnowEnabled, useTemplate } from "@/lib/template-store";
+import {
+  localeHref,
+  setEffectsEnabled,
+  setTemplateChoice,
+  useEffectsEnabled,
+  useTemplate,
+  useTemplateChoice,
+} from "@/lib/template-store";
+import { rememberLocale } from "@/lib/locale-cookie";
+import { TEMPLATE_CHOICES, TEMPLATE_ICONS } from "@/components/TemplatePicker";
+import { templateConfig } from "@/templates/registry";
 import { OPEN_PALETTE_EVENT } from "@/components/PaletteTrigger";
 
 const GITHUB_URL = "https://github.com/xuanthanhtah";
@@ -114,8 +125,9 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
   const router = useRouter();
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
-  const season = useTemplate() === "xmas";
-  const snowOn = useSnowEnabled();
+  const { effects, dictKey } = templateConfig(useTemplate());
+  const effectsOn = useEffectsEnabled();
+  const templateChoice = useTemplateChoice();
 
   const locale = pathname.split("/")[1] === "vi" ? "vi" : "en";
   const isDark = resolvedTheme !== "light";
@@ -196,21 +208,32 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
         hint: locale === "en" ? "VI" : "EN",
         run: () => {
           const next = locale === "en" ? "vi" : "en";
-          document.cookie = `NEXT_LOCALE=${next}; path=/; max-age=31536000; SameSite=Lax`;
+          rememberLocale(next);
           close();
           router.push(localeHref(pathname, next));
         },
       },
-      ...(season
+      ...TEMPLATE_CHOICES.filter((c) => c !== templateChoice).map((c) => ({
+        id: `template-${c}`,
+        group: "actions" as const,
+        label: `${dict.templates.trigger}: ${dict.templates[c]}`,
+        keywords: `theme template season giao diện mùa ${c}`,
+        icon: TEMPLATE_ICONS[c],
+        run: () => {
+          setTemplateChoice(c);
+          close();
+        },
+      })),
+      ...(effects && dictKey
         ? [
             {
-              id: "snow",
+              id: "effects",
               group: "actions" as const,
-              label: snowOn ? p.items.snowOff : p.items.snowOn,
-              keywords: "snow christmas xmas tuyết",
-              icon: Snowflake,
+              label: effectsOn ? dict[dictKey].effectsOff : dict[dictKey].effectsOn,
+              keywords: "effects snow christmas xmas tuyết blossom tet tết hoa mai",
+              icon: effects === "snow" ? Snowflake : Flower2,
               run: () => {
-                setSnowEnabled(!snowOn);
+                setEffectsEnabled(!effectsOn);
                 close();
               },
             },
@@ -249,7 +272,7 @@ export function CommandPalette({ dict }: { dict: Dictionary }) {
         },
       },
     ];
-  }, [p, dict.footer.email, isDark, locale, pathname, router, season, snowOn, copied, setTheme, close]);
+  }, [p, isDark, locale, pathname, router, effects, dictKey, dict, effectsOn, templateChoice, copied, setTheme, close]);
 
   const searching = query.trim() !== "";
 

@@ -1,11 +1,12 @@
 {
   "metadata": {
-    "title": "Lê Xuân Thành | Middle Frontend Engineer",
+    "title": "Lê Xuân Thành | Frontend Developer",
     "description": "Kỹ sư Frontend với hơn 3 năm kinh nghiệm thực chiến. Chuyên sâu về React, TypeScript và tối ưu performance cho các hệ thống Web Application, Dashboard doanh nghiệp dung lượng dữ liệu lớn."
   },
   "navigation": {
     "contact": "Liên hệ",
-    "skills": "Kỹ năng"
+    "skills": "Kỹ năng",
+    "scrollHint": "Cuộn để khám phá"
   },
   "profile": {
     "name": "Lê Xuân Thành",
@@ -225,10 +226,7 @@
       }
     ],
     "subtitle": "Những công cụ mình dùng hằng ngày, chia theo vai trò.",
-    "viewGrid": "Theo nhóm",
-    "viewOrbit": "Quỹ đạo 3D",
     "hdbankLegend": "Đã dùng thực tế tại HDBank",
-    "orbitHint": "Di chuột để xem · Nhấp để mở tài liệu chính thức",
     "toolsCount": "công cụ"
   },
   "education": {
@@ -255,11 +253,42 @@
     },
     "signature": "Clean code & Minimalist UI.\n© 2026 Lê Xuân Thành."
   },
+  "templates": {
+    "trigger": "Giao diện theo mùa",
+    "auto": "Tự động theo ngày",
+    "default": "Mặc định",
+    "xmas": "Giáng sinh",
+    "tet": "Tết Nguyên Đán"
+  },
   "xmas": {
     "treeHint": "Kéo để xoay · Nhấp vào cây để đổi đèn · Rê chuột lên quả châu",
     "modeButton": "Đổi chế độ đèn",
-    "snowOn": "Bật tuyết rơi",
-    "snowOff": "Tắt tuyết rơi"
+    "effectsOn": "Bật tuyết rơi",
+    "effectsOff": "Tắt tuyết rơi",
+    "effectsCode": "snow"
+  },
+  "tet": {
+    "effectsOn": "Bật hoa mai rơi",
+    "effectsOff": "Tắt hoa mai rơi",
+    "effectsCode": "blossom",
+    "coupletLeft": [
+      "Xuân",
+      "an",
+      "khang",
+      "thịnh",
+      "vượng"
+    ],
+    "coupletRight": [
+      "Năm",
+      "mới",
+      "vạn",
+      "sự",
+      "như",
+      "ý"
+    ],
+    "lanternHint": "Chạm vào đèn lồng",
+    "lionHint": "Kéo để xoay · Nhấp vào lân để lân vồ · Lân nhìn theo chuột",
+    "moodButton": "Đổi tâm trạng của lân"
   },
   "palette": {
     "placeholder": "Gõ lệnh hoặc tìm kiếm…",
@@ -279,8 +308,6 @@
       "themeDark": "Chuyển sang giao diện tối",
       "themeLight": "Chuyển sang giao diện sáng",
       "language": "Switch to English",
-      "snowOn": "Bật tuyết rơi",
-      "snowOff": "Tắt tuyết rơi",
       "copyEmail": "Sao chép địa chỉ email",
       "copied": "Đã sao chép!",
       "cv": "Mở CV của mình",

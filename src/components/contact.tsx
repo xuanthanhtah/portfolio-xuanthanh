@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { Magnetic } from "./ui/magnetic";
 import { ArrowUpRight } from "lucide-react";
 import { Dictionary } from "@/lib/dictionary";
@@ -37,10 +36,10 @@ export function Contact({ dict }: ContactProps) {
             <Magnetic range={60} actionStrength={0.25}>
               <a
                 href={`mailto:${footer.email}`}
-                className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200 hover:text-accent-light dark:hover:text-accent-dark transition-colors flex items-center gap-3"
+                className="text-[clamp(1.05rem,5.8vw,1.5rem)] sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-neutral-800 dark:text-neutral-200 hover:text-accent-light dark:hover:text-accent-dark transition-colors flex items-center gap-3"
               >
                 {footer.email}
-                <ArrowUpRight className="w-6 h-6 md:w-8 md:h-8 text-neutral-400 dark:text-neutral-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                <ArrowUpRight className="shrink-0 w-6 h-6 md:w-8 md:h-8 text-neutral-400 dark:text-neutral-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </a>
             </Magnetic>
           </div>

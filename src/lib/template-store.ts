@@ -1,16 +1,19 @@
 "use client";
 
 /**
- * Site template (theme pack) + snow preference.
+ * Site template (theme pack) + ambient-effects preference (snow / blossoms…).
  *
  * Template resolution, in order:
  *   1. URL `?template=<name>` (e.g. /en?template=xmas) — must be in TEMPLATES
- *   2. NEXT_PUBLIC_TEMPLATE (build-time site-wide default, e.g. "xmas" in December)
- *   3. "default"
- * Unknown values fall through to the next step, so ?template=foo → default.
+ *   2. The visitor's pick in the template picker (localStorage)
+ *   3. NEXT_PUBLIC_TEMPLATE (build-time pin for the whole site; leave unset for auto)
+ *   4. Auto: the season for today's date (src/templates/season.ts), re-checked
+ *      while the page is open, so it also switches on an already open tab
+ * Unknown values fall through to the next step.
  *
- * To add a template: add its name to TEMPLATES, then branch on
- * `useTemplate() === "<name>"` where the UI should change.
+ * To add a template: add its name to TEMPLATES and an entry in
+ * src/templates/registry.ts (effects kind, palette hook, labels), plus a label
+ * under `templates` in both dictionaries and an icon in TemplatePicker.
  *
  * Read on the client only (server snapshot = "default"), so SSR always renders
  * the default template and hydration is safe.
@@ -18,20 +21,44 @@
 
 import { useSyncExternalStore } from "react";
 
-export const TEMPLATES = ["default", "xmas"] as const;
-export type Template = (typeof TEMPLATES)[number];
+import { CHOICE_KEY, TEMPLATES, type Template, type TemplateChoice } from "@/templates/names";
+import { seasonalTemplate } from "@/templates/season";
 
-const SNOW_KEY = "snow-enabled";
+export { TEMPLATES, type Template, type TemplateChoice };
+
+const EFFECTS_KEY = "effects-enabled";
+const LEGACY_SNOW_KEY = "snow-enabled";
 
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
+// One shared clock for the auto mode: re-check the date every minute and when
+// the tab becomes visible again (timers sleep in background tabs). Subscribers
+// only re-render if the resolved template actually changed.
+const CLOCK_MS = 60_000;
+let clock: ReturnType<typeof setInterval> | null = null;
+
+function startClock() {
+  if (clock !== null) return;
+  clock = setInterval(emit, CLOCK_MS);
+  document.addEventListener("visibilitychange", emit);
+}
+
+function stopClock() {
+  if (clock === null) return;
+  clearInterval(clock);
+  clock = null;
+  document.removeEventListener("visibilitychange", emit);
+}
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
+  startClock();
   window.addEventListener("storage", cb);
   window.addEventListener("popstate", cb);
   return () => {
     listeners.delete(cb);
+    if (listeners.size === 0) stopClock();
     window.removeEventListener("storage", cb);
     window.removeEventListener("popstate", cb);
   };
@@ -58,17 +85,23 @@ function safeSet(key: string, value: string | null) {
   }
 }
 
-function getTemplate(): Template {
+function getTemplateChoice(): TemplateChoice {
   const fromUrl = new URLSearchParams(window.location.search).get("template");
   if (isTemplate(fromUrl)) return fromUrl;
-  const fromEnv = process.env.NEXT_PUBLIC_TEMPLATE;
-  if (isTemplate(fromEnv)) return fromEnv;
-  return "default";
+  const saved = safeGet(CHOICE_KEY);
+  return isTemplate(saved) ? saved : "auto";
 }
 
-function getSnowEnabled() {
+function getTemplate(): Template {
+  const choice = getTemplateChoice();
+  if (choice !== "auto") return choice;
+  const fromEnv = process.env.NEXT_PUBLIC_TEMPLATE;
+  return isTemplate(fromEnv) ? fromEnv : seasonalTemplate();
+}
+
+function getEffectsEnabled() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  return safeGet(SNOW_KEY) !== "0";
+  return (safeGet(EFFECTS_KEY) ?? safeGet(LEGACY_SNOW_KEY)) !== "0";
 }
 
 /** Current template. Re-read on every render, so client-side navigations pick it up. */
@@ -76,12 +109,29 @@ export function useTemplate(): Template {
   return useSyncExternalStore(subscribe, getTemplate, () => "default");
 }
 
-export function useSnowEnabled() {
-  return useSyncExternalStore(subscribe, getSnowEnabled, () => false);
+/** What the visitor picked; "auto" when the template follows the calendar. */
+export function useTemplateChoice(): TemplateChoice {
+  return useSyncExternalStore(subscribe, getTemplateChoice, () => "auto");
 }
 
-export function setSnowEnabled(on: boolean) {
-  safeSet(SNOW_KEY, on ? "1" : "0");
+export function setTemplateChoice(choice: TemplateChoice) {
+  safeSet(CHOICE_KEY, choice === "auto" ? null : choice);
+  // ?template= outranks the saved pick, so drop it or the pick would do nothing.
+  const url = new URL(window.location.href);
+  if (url.searchParams.has("template")) {
+    url.searchParams.delete("template");
+    window.history.replaceState(window.history.state, "", url);
+  }
+  emit();
+}
+
+/** Ambient particle effects (snow for xmas, blossoms for tet). Off for reduced motion. */
+export function useEffectsEnabled() {
+  return useSyncExternalStore(subscribe, getEffectsEnabled, () => false);
+}
+
+export function setEffectsEnabled(on: boolean) {
+  safeSet(EFFECTS_KEY, on ? "1" : "0");
   emit();
 }
 
@@ -95,5 +145,12 @@ export function localeHref(pathname: string, nextLocale: string) {
   return segments.join("/") + window.location.search;
 }
 
-// One-time cleanup of the old ?xmas=1 override key.
-if (typeof window !== "undefined") safeSet("xmas-override", null);
+// One-time cleanup of the old ?xmas=1 override key and the pre-registry snow key.
+if (typeof window !== "undefined") {
+  safeSet("xmas-override", null);
+  const legacy = safeGet(LEGACY_SNOW_KEY);
+  if (legacy !== null) {
+    if (safeGet(EFFECTS_KEY) === null) safeSet(EFFECTS_KEY, legacy);
+    safeSet(LEGACY_SNOW_KEY, null);
+  }
+}

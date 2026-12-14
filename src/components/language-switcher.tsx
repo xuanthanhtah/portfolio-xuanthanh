@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Globe, ChevronDown } from "lucide-react";
 import { localeHref } from "@/lib/template-store";
+import { rememberLocale } from "@/lib/locale-cookie";
 
 export function LanguageSwitcher() {
   const pathname = usePathname();
@@ -29,7 +30,7 @@ export function LanguageSwitcher() {
     if (newLocale === currentLocale) return;
 
     // Set preference cookie to preserve choice
-    document.cookie = `NEXT_LOCALE=${newLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    rememberLocale(newLocale);
 
     // Replace the locale segment, keeping ?template=… so the theme pack survives
     setIsOpen(false);
@@ -74,7 +75,7 @@ export function LanguageSwitcher() {
       >
         <Globe className="w-3.5 h-3.5 text-neutral-400 group-hover:text-accent-light dark:group-hover:text-accent-dark transition-colors duration-300" />
         <span>{currentLocale}</span>
-        <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`hidden sm:block w-3 h-3 text-neutral-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {/* Spring Animated Dropdown Menu */}

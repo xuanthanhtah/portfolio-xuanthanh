@@ -5,7 +5,8 @@
   },
   "navigation": {
     "contact": "Contact",
-    "skills": "Skills"
+    "skills": "Skills",
+    "scrollHint": "Scroll to explore"
   },
   "profile": {
     "name": "Le Xuan Thanh",
@@ -225,10 +226,7 @@
       }
     ],
     "subtitle": "The tools I use day to day, grouped by what they do.",
-    "viewGrid": "Categories",
-    "viewOrbit": "3D Orbit",
     "hdbankLegend": "Used in production at HDBank",
-    "orbitHint": "Hover to preview · Click to open official docs",
     "toolsCount": "tools"
   },
   "education": {
@@ -255,11 +253,39 @@
     },
     "signature": "Clean code & Minimalist UI.\n© 2026 Le Xuan Thanh."
   },
+  "templates": {
+    "trigger": "Seasonal theme",
+    "auto": "Auto (by date)",
+    "default": "Default",
+    "xmas": "Christmas",
+    "tet": "Lunar New Year"
+  },
   "xmas": {
     "treeHint": "Drag to rotate · Click the tree to switch lights · Hover an ornament",
     "modeButton": "Switch light mode",
-    "snowOn": "Turn snow on",
-    "snowOff": "Turn snow off"
+    "effectsOn": "Turn snow on",
+    "effectsOff": "Turn snow off",
+    "effectsCode": "snow"
+  },
+  "tet": {
+    "effectsOn": "Turn on falling blossoms",
+    "effectsOff": "Turn off falling blossoms",
+    "effectsCode": "blossom",
+    "coupletLeft": [
+      "Peace",
+      "and",
+      "good",
+      "fortune"
+    ],
+    "coupletRight": [
+      "A",
+      "happy",
+      "new",
+      "year"
+    ],
+    "lanternHint": "Tap a lantern",
+    "lionHint": "Drag to rotate · Click the lion to pounce · It follows your cursor",
+    "moodButton": "Change the lion's mood"
   },
   "palette": {
     "placeholder": "Type a command or search…",
@@ -279,8 +305,6 @@
       "themeDark": "Switch to dark theme",
       "themeLight": "Switch to light theme",
       "language": "Đổi sang Tiếng Việt",
-      "snowOn": "Turn snow on",
-      "snowOff": "Turn snow off",
       "copyEmail": "Copy email address",
       "copied": "Copied!",
       "cv": "Open my CV",

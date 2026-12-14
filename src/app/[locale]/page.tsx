@@ -1,14 +1,15 @@
 import { Hero } from "@/components/hero";
 import { CVContainer } from "@/components/CVContainer";
 import { ExperienceCard } from "@/components/ExperienceCard";
-import { ProjectSection } from "@/components/ProjectSection";
+// import { ProjectSection } from "@/components/ProjectSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { EducationTimeline } from "@/components/EducationTimeline";
 import { Contact } from "@/components/contact";
 import { StickyNav } from "@/components/StickyNav";
 import { BackToTop } from "@/components/BackToTop";
-import { Snowfall } from "@/components/xmas/Snowfall";
+import { AmbientParticles } from "@/components/effects/AmbientParticles";
 import { CommandPalette } from "@/components/CommandPalette";
+import { CloudDivider } from "@/components/tet/CloudDivider";
 import { ConsoleGreeting } from "@/components/ConsoleGreeting";
 
 const CV_URL =
@@ -32,8 +33,8 @@ export default async function Home({ params }: PageProps) {
 
   return (
     <>
-      {/* ── Holiday snow: first in DOM so all content paints above it ── */}
-      <Snowfall />
+      {/* ── Template ambient particles (snow / blossoms): first in DOM so all content paints above it ── */}
+      <AmbientParticles />
 
       {/* ── Persistent floating UI (outside scroll containers) ── */}
       <StickyNav dict={dict} />
@@ -49,12 +50,14 @@ export default async function Home({ params }: PageProps) {
         <CVContainer>
           {/* 1. Work Experience with expandable mini-dashboard */}
           <ExperienceCard dict={dict} />
+          <CloudDivider />
 
           {/* 2. Projects with unique interactive visualizations */}
           {/* <ProjectSection dict={dict} /> */}
 
           {/* 3. Skills: grouped grid + optional lazy 3D orbit */}
           <SkillsSection dict={dict} />
+          <CloudDivider />
 
           {/* 4. Education with scroll-triggered timeline */}
           <EducationTimeline dict={dict} />
