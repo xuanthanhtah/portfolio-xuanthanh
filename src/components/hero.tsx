@@ -5,26 +5,48 @@ import { Magnetic } from "./ui/magnetic";
 import { ThemeToggle } from "./theme-toggle";
 import { useTheme } from "next-themes";
 import { LanguageSwitcher } from "./language-switcher";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Dictionary } from "@/lib/dictionary";
 import { HeroScene } from "./hero-scene";
+import { EffectsToggle } from "./effects/EffectsToggle";
+import { PaletteTrigger } from "./PaletteTrigger";
+import { TemplatePicker } from "./TemplatePicker";
+import { useTemplate } from "@/lib/template-store";
+import { CV_URL } from "@/lib/links";
+import { useIsClient } from "@/lib/use-is-client";
+import { LIGHT_MODES, type LightMode } from "./xmas/light-modes";
+import { HeroDecor } from "./xmas/HeroDecor";
+import { Lanterns } from "./tet/Lanterns";
+import { Couplets } from "./tet/Couplets";
+import { LION_MOODS, type LionMood } from "./tet/lion-moods";
+
+// Holiday tree is heavy (R3F + postprocessing) — only load it for ?template=xmas, client-side.
+const ChristmasTreeScene = dynamic(() => import("./xmas/ChristmasTreeScene"), { ssr: false });
+// Same for the Tết lion dance (?template=tet).
+const LionDanceScene = dynamic(() => import("./tet/LionDanceScene"), { ssr: false });
 
 interface HeroProps {
   dict: Dictionary;
 }
 
 export function Hero({ dict }: HeroProps) {
-  const { profile, navigation } = dict;
+  const { profile, navigation, xmas, tet } = dict;
   const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
+  const template = useTemplate();
+  const season = template === "xmas";
+  const [lightMode, setLightMode] = useState<LightMode>("twinkle");
+  const cycleLightMode = () =>
+    setLightMode((m) => LIGHT_MODES[(LIGHT_MODES.indexOf(m) + 1) % LIGHT_MODES.length]);
+  const [lionMood, setLionMood] = useState<LionMood>("dance");
+  const cycleLionMood = () =>
+    setLionMood((m) => LION_MOODS[(LION_MOODS.indexOf(m) + 1) % LION_MOODS.length]);
 
   // Fade out the hero's inline nav as StickyNav fades in (scroll 0 → 80px)
   const { scrollY } = useScroll();
   const heroNavOpacity = useTransform(scrollY, [0, 80], [1, 0]);
+  const heroNavVisibility = useTransform(scrollY, (v) => (v < 80 ? "visible" : "hidden"));
 
   // Animation variants for stagger reveal
   const containerVariants: Variants = {
@@ -61,33 +83,45 @@ export function Hero({ dict }: HeroProps) {
   };
 
   return (
-    <section className="relative w-full min-h-[100dvh] flex flex-col justify-between pt-24 pb-12 px-6 md:px-16 bg-grid-overlay overflow-hidden select-none">
+    <section id="home" className={`relative w-full min-h-[100dvh] flex flex-col justify-between pt-24 pb-12 px-6 md:px-16 ${template === "tet" ? "xl:px-28" : ""} bg-grid-overlay overflow-hidden select-none`}>
+      {/* Tết decor: hanging lanterns + câu đối scrolls (decorative, behind content) */}
+      {mounted && template === "tet" && (
+        <>
+          <Lanterns hint={dict.tet.lanternHint} />
+          <Couplets left={dict.tet.coupletLeft} right={dict.tet.coupletRight} />
+        </>
+      )}
+      {/* Christmas decor: fairy lights, hanging ornaments, snowdrift with gifts */}
+      {mounted && season && <HeroDecor hint={xmas.decorHint} mode={lightMode} />}
       {/* Top Navigation Strip — fades out as StickyNav takes over */}
-      <motion.div style={{ opacity: heroNavOpacity }} className="w-full flex justify-between items-center z-20 gap-3">
+      <motion.div style={{ opacity: heroNavOpacity, visibility: heroNavVisibility }} className="w-full flex justify-between items-center z-20 gap-3">
         <a href="#home" className="text-sm sm:text-base md:text-lg font-bold tracking-tight select-none shrink-0">
           {profile.name.split(" - ")[0]}
           <span className="text-accent-light dark:text-accent-dark">.</span>
         </a>
-        <div className="flex items-center gap-2.5 sm:gap-6">
+        <div className="flex items-center gap-1.5 sm:gap-6">
           <a
             href="#contact"
-            className="text-xs sm:text-sm font-medium hover:text-accent-light dark:hover:text-accent-dark transition-colors"
+            className="hidden sm:inline text-sm font-medium hover:text-accent-light dark:hover:text-accent-dark transition-colors"
           >
             {navigation.contact}
           </a>
           <a
             href="#skills"
-            className="text-xs sm:text-sm font-medium hover:text-accent-light dark:hover:text-accent-dark transition-colors"
+            className="hidden sm:inline text-sm font-medium hover:text-accent-light dark:hover:text-accent-dark transition-colors"
           >
             {navigation.skills}
           </a>
+          <PaletteTrigger label={dict.palette.trigger} />
+          <TemplatePicker labels={dict.templates} />
+          <EffectsToggle dict={dict} />
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </motion.div>
 
       {/* Main Content Area (Asymmetric Grid) */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-12 items-center my-auto z-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-12 items-center my-auto pt-8 lg:pt-0 z-10">
         {/* Left Side: Typography */}
         <motion.div
           variants={containerVariants}
@@ -137,7 +171,7 @@ export function Hero({ dict }: HeroProps) {
             </Magnetic>
             <Magnetic range={50} actionStrength={0.25}>
               <a
-                href="https://drive.google.com/file/d/1egQmUjWM_flHn63QUhG-fAY9P00OGgOd/view?usp=drive_link"
+                href={CV_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full border border-neutral-300 dark:border-neutral-700 font-semibold text-sm hover:scale-[1.02] active:scale-[0.98] hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-all"
@@ -151,12 +185,71 @@ export function Hero({ dict }: HeroProps) {
           </motion.div>
         </motion.div>
 
-        {/* Right Side: Three.js Interactive Particle Constellation */}
+        {/* Right Side: holiday tree (xmas), lion dance (tet), particle constellation otherwise */}
+        {mounted && template === "tet" ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 mb-12 select-none"
+          >
+            <LionDanceScene isDark={resolvedTheme !== "light"} mood={lionMood} />
+            {/* Dev-flavoured caption: the live state of the scene, as code */}
+            <div className="absolute left-6 sm:left-2 top-full flex flex-col items-start gap-1 pointer-events-none">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={cycleLionMood}
+                  aria-label={`${tet.moodButton}: ${lionMood}`}
+                  className="pointer-events-auto font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-md border border-border-light dark:border-border-dark bg-white/60 dark:bg-black/50 backdrop-blur-md text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  <span className="text-rose-600 dark:text-rose-300">lion</span>.mood ={" "}
+                  <span className="text-amber-600 dark:text-amber-300">&quot;{lionMood}&quot;</span>
+                </button>
+                <EffectsToggle variant="code" dict={dict} />
+              </div>
+              <span className="hidden sm:block text-[10px] text-neutral-400 dark:text-neutral-500">
+                {tet.lionHint}
+              </span>
+            </div>
+          </motion.div>
+        ) : mounted && season ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.3 }}
+            className="relative h-[360px] sm:h-[420px] lg:h-[520px] -mx-6 sm:mx-0 mb-12 select-none"
+          >
+            <ChristmasTreeScene
+              isDark={resolvedTheme !== "light"}
+              mode={lightMode}
+              onCycleMode={cycleLightMode}
+            />
+            {/* Dev-flavoured caption: the live state of the scene, as code */}
+            <div className="absolute left-6 sm:left-2 top-full flex flex-col items-start gap-1 pointer-events-none">
+              <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={cycleLightMode}
+                aria-label={`${xmas.modeButton}: ${lightMode}`}
+                className="pointer-events-auto font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-md border border-border-light dark:border-border-dark bg-white/60 dark:bg-black/50 backdrop-blur-md text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <span className="text-sky-600 dark:text-sky-300">lights</span>.mode ={" "}
+                <span className="text-amber-600 dark:text-amber-300">&quot;{lightMode}&quot;</span>
+              </button>
+              <EffectsToggle variant="code" dict={dict} />
+              </div>
+              <span className="hidden sm:block text-[10px] text-neutral-400 dark:text-neutral-500">
+                {xmas.treeHint}
+              </span>
+            </div>
+          </motion.div>
+        ) : (
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-          className="hidden lg:block h-[420px] relative rounded-3xl overflow-hidden"
+          className="h-[300px] sm:h-[380px] lg:h-[500px] relative rounded-3xl overflow-hidden"
         >
           {/*
            * The canvas fills this container absolutely.
@@ -174,13 +267,14 @@ export function Hero({ dict }: HeroProps) {
             }}
           />
         </motion.div>
+        )}
       </div>
 
       {/* Scroll Indicator */}
       <div className="w-full flex justify-between items-center z-10 text-xs text-neutral-400 dark:text-neutral-500 font-semibold uppercase tracking-widest mt-auto">
         <span>© 2026</span>
-        <a href="#skills" className="hover:text-accent-light dark:hover:text-accent-dark transition-colors">
-          Scroll to explore ↓
+        <a href="#experience" className="hover:text-accent-light dark:hover:text-accent-dark transition-colors">
+          {navigation.scrollHint} ↓
         </a>
       </div>
     </section>

@@ -9,6 +9,7 @@
  */
 
 import { useRef } from "react";
+import { SheetGarland } from "@/components/xmas/SheetGarland";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 interface CVContainerProps {
@@ -43,6 +44,7 @@ export function CVContainer({ children }: CVContainerProps) {
         style={{ y: springY, opacity: rawOpacity }}
         className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-8 pb-32"
       >
+        <SheetGarland />
         {/* Glassmorphic CV Paper */}
         <div className="cv-sheet rounded-3xl overflow-hidden">
           {/* Paper top-edge label strip — mimics a real CV header */}

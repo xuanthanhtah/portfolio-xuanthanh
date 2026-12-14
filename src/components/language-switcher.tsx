@@ -1,18 +1,15 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { Globe, ChevronDown } from "lucide-react";
+import type { Locale } from "@/lib/dictionary";
+import { switchLocale, useLocale } from "@/lib/locale";
 
 export function LanguageSwitcher() {
-  const pathname = usePathname();
-  const router = useRouter();
+  const currentLocale = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Parse active locale from pathname (e.g., /en/about -> en)
-  const currentLocale = pathname.split("/")[1] || "en";
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -24,19 +21,9 @@ export function LanguageSwitcher() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleLocaleChange = (newLocale: string) => {
-    if (newLocale === currentLocale) return;
-
-    // Set preference cookie to preserve choice
-    document.cookie = `NEXT_LOCALE=${newLocale}; path=/; max-age=31536000; SameSite=Lax`;
-
-    // Replace current locale segment in URL path
-    const segments = pathname.split("/");
-    segments[1] = newLocale;
-    const newPath = segments.join("/");
-
+  const handleLocaleChange = (newLocale: Locale) => {
     setIsOpen(false);
-    router.push(newPath);
+    if (newLocale !== currentLocale) switchLocale(newLocale);
   };
 
   const dropdownVariants: Variants = {
@@ -61,7 +48,7 @@ export function LanguageSwitcher() {
     },
   };
 
-  const languages = [
+  const languages: { code: Locale; name: string }[] = [
     { code: "en", name: "English" },
     { code: "vi", name: "Tiếng Việt" },
   ];
@@ -77,7 +64,7 @@ export function LanguageSwitcher() {
       >
         <Globe className="w-3.5 h-3.5 text-neutral-400 group-hover:text-accent-light dark:group-hover:text-accent-dark transition-colors duration-300" />
         <span>{currentLocale}</span>
-        <ChevronDown className={`w-3 h-3 text-neutral-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown className={`hidden sm:block w-3 h-3 text-neutral-400 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
       </button>
 
       {/* Spring Animated Dropdown Menu */}

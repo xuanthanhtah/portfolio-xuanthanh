@@ -9,6 +9,9 @@
  *   (capped at 5 connections per particle to avoid O(n²) overdraw)
  * - Mouse parallax: subtle camera tilt (±4°) via smooth lerp
  * - Pointer attraction: nearby particles drift toward cursor via lerp
+ * - Dots and lines share one group, so they rotate together
+ * - Camera distance is fitted to the container, so the sphere is never cropped
+ * - Pauses when the tab is hidden or the hero is scrolled out of view
  * - Fully respects prefers-reduced-motion (renders one static frame only)
  * - Theme-aware: reads CSS variable --accent for particle/line color
  * - pointer-events: none so text/buttons below remain clickable
@@ -30,7 +33,7 @@ const MOUSE_ATTRACT_STRENGTH = 0.018; // lerp factor toward cursor
 const CAMERA_PARALLAX_STRENGTH = 4; // degrees of tilt per normalized cursor unit
 const CAMERA_PARALLAX_LERP = 0.035; // smoothing factor for camera parallax
 const BASE_ROTATION_SPEED = 0.00018; // radians per frame for auto-rotation
-const PARTICLE_SIZE = 2.2;
+const PARTICLE_SIZE = 2.8;
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -67,7 +70,20 @@ export function HeroScene({ theme }: { theme?: string }) {
     renderer.setSize(W, H, false);
 
     const camera = new THREE.PerspectiveCamera(60, W / H, 0.1, 2000);
-    camera.position.z = 500;
+
+    // Move back until the whole sphere fits the narrower field of view, leaving
+    // room for the parallax tilt.
+    const fitCamera = () => {
+      const halfV = (camera.fov * Math.PI) / 360;
+      const halfH = Math.atan(Math.tan(halfV) * camera.aspect);
+      const margin = (CAMERA_PARALLAX_STRENGTH * Math.PI) / 180;
+      camera.position.z = SPHERE_RADIUS / Math.sin(Math.min(halfV, halfH) - margin);
+    };
+    fitCamera();
+
+    // Everything that rotates lives in here
+    const constellation = new THREE.Group();
+    scene.add(constellation);
 
     // ── Particle geometry ─────────────────────────────────────────────────────
     const isMobile = window.innerWidth < 768;
@@ -113,7 +129,7 @@ export function HeroScene({ theme }: { theme?: string }) {
     });
 
     const particles = new THREE.Points(particleGeo, particleMat);
-    scene.add(particles);
+    constellation.add(particles);
 
     // ── Connection lines geometry ──────────────────────────────────────────────
     // Pre-allocate max possible line segments (count * MAX_CONNECTIONS_PER_PARTICLE)
@@ -132,7 +148,7 @@ export function HeroScene({ theme }: { theme?: string }) {
     });
 
     const lineSegments = new THREE.LineSegments(lineGeo, lineMat);
-    scene.add(lineSegments);
+    constellation.add(lineSegments);
 
     // ── Mouse tracking (raw values, smoothed in RAF) ──────────────────────────
     // Using plain refs — no useState to avoid re-renders
@@ -141,6 +157,9 @@ export function HeroScene({ theme }: { theme?: string }) {
 
     // ── Projected cursor position in 3D space (used for attraction) ──────────
     const cursorWorld = new THREE.Vector3();
+    const cursorLocal = new THREE.Vector3();
+    const viewDirLocal = new THREE.Vector3();
+    const inverseRotation = new THREE.Quaternion();
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
 
@@ -162,19 +181,23 @@ export function HeroScene({ theme }: { theme?: string }) {
     });
 
     // ── Visibility pause ──────────────────────────────────────────────────────
-    let paused = false;
-    const onVisibilityChange = () => {
-      paused = document.hidden;
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    let inView = true;
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+    });
+    intersectionObserver.observe(canvas);
 
     // ── Resize handler ────────────────────────────────────────────────────────
     const resizeObserver = new ResizeObserver(() => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      fitCamera();
       camera.updateProjectionMatrix();
+      // Resizing clears the canvas and no loop will repaint it
+      if (prefersReducedMotion) renderer.render(scene, camera);
     });
     resizeObserver.observe(canvas.parentElement ?? canvas);
 
@@ -235,12 +258,12 @@ export function HeroScene({ theme }: { theme?: string }) {
     function animate() {
       rafId = requestAnimationFrame(animate);
 
-      if (paused) return;
+      if (document.hidden || !inView) return;
       frameCount++;
 
       // ── Auto-rotate particle group ──
-      particles.rotation.y += BASE_ROTATION_SPEED;
-      particles.rotation.x += BASE_ROTATION_SPEED * 0.4;
+      constellation.rotation.y += BASE_ROTATION_SPEED;
+      constellation.rotation.x += BASE_ROTATION_SPEED * 0.4;
 
       // ── Camera parallax (smooth lerp toward target) ──
       cameraTarget.rotX = mouse.ny * (CAMERA_PARALLAX_STRENGTH * (Math.PI / 180));
@@ -254,26 +277,32 @@ export function HeroScene({ theme }: { theme?: string }) {
       // ── Particle attraction toward cursor ──
       // Only run every 2nd frame to save CPU
       if (frameCount % 2 === 0 && cursorWorld.length() > 0) {
-        for (let i = 0; i < count; i++) {
-          const ox = originPositions[i * 3];
-          const oy = originPositions[i * 3 + 1];
+        // Particle positions are in the rotating group's space; bring the cursor
+        // and the viewing direction into it.
+        inverseRotation.copy(constellation.quaternion).invert();
+        cursorLocal.copy(cursorWorld).applyQuaternion(inverseRotation);
+        viewDirLocal.set(0, 0, 1).applyQuaternion(inverseRotation);
 
-          const cx = positions[i * 3];
-          const cy = positions[i * 3 + 1];
+        for (let i = 0; i < count * 3; i += 3) {
+          let dx = cursorLocal.x - positions[i];
+          let dy = cursorLocal.y - positions[i + 1];
+          let dz = cursorLocal.z - positions[i + 2];
+          // Ignore depth: only the on-screen distance to the cursor matters
+          const depth = dx * viewDirLocal.x + dy * viewDirLocal.y + dz * viewDirLocal.z;
+          dx -= depth * viewDirLocal.x;
+          dy -= depth * viewDirLocal.y;
+          dz -= depth * viewDirLocal.z;
 
-          // Distance from particle to cursor projection
-          const dx = cursorWorld.x - cx;
-          const dy = cursorWorld.y - cy;
-          const distSq = dx * dx + dy * dy;
-
-          if (distSq < MOUSE_ATTRACT_RADIUS * MOUSE_ATTRACT_RADIUS) {
+          if (dx * dx + dy * dy + dz * dz < MOUSE_ATTRACT_RADIUS * MOUSE_ATTRACT_RADIUS) {
             // Pull toward cursor
-            positions[i * 3] += dx * MOUSE_ATTRACT_STRENGTH;
-            positions[i * 3 + 1] += dy * MOUSE_ATTRACT_STRENGTH;
+            positions[i] += dx * MOUSE_ATTRACT_STRENGTH;
+            positions[i + 1] += dy * MOUSE_ATTRACT_STRENGTH;
+            positions[i + 2] += dz * MOUSE_ATTRACT_STRENGTH;
           } else {
             // Elastically return to origin
-            positions[i * 3] += (ox - cx) * 0.04;
-            positions[i * 3 + 1] += (oy - cy) * 0.04;
+            positions[i] += (originPositions[i] - positions[i]) * 0.04;
+            positions[i + 1] += (originPositions[i + 1] - positions[i + 1]) * 0.04;
+            positions[i + 2] += (originPositions[i + 2] - positions[i + 2]) * 0.04;
           }
         }
         particleGeo.attributes.position.needsUpdate = true;
@@ -299,7 +328,7 @@ export function HeroScene({ theme }: { theme?: string }) {
     return () => {
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      intersectionObserver.disconnect();
       canvas.parentElement?.removeEventListener("mousemove", onMouseMove);
 
       // Dispose Three.js objects
@@ -309,7 +338,7 @@ export function HeroScene({ theme }: { theme?: string }) {
       lineMat.dispose();
       renderer.dispose();
     };
-  }, []); // runs once on mount
+  }, [theme]);
 
   return (
     <canvas

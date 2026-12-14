@@ -1,21 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Sun, Moon } from "lucide-react";
 import { useTheme as useNextTheme } from "next-themes";
+import { useIsClient } from "@/lib/use-is-client";
 
 export function ThemeToggle() {
-  const { theme, setTheme, resolvedTheme } = useNextTheme();
-  const [mounted, setMounted] = useState(false);
-
+  const { setTheme, resolvedTheme } = useNextTheme();
   // Avoid hydration mismatch
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   if (!mounted) {
     return (
-      <div className="w-10 h-10 rounded-full bg-border-light dark:bg-border-dark animate-pulse" />
+      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-border-light dark:bg-border-dark animate-pulse" />
     );
   }
 
@@ -69,7 +65,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="relative w-10 h-10 rounded-full border border-border-light dark:border-border-dark flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 group"
+      className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-border-light dark:border-border-dark flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-neutral-100 dark:hover:bg-neutral-900 group"
       aria-label="Toggle dark mode"
     >
       <div className="relative overflow-hidden w-5 h-5 flex items-center justify-center">

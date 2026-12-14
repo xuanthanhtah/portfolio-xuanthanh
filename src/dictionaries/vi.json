@@ -1,11 +1,12 @@
 {
   "metadata": {
-    "title": "Lê Xuân Thành | Middle Frontend Engineer",
-    "description": "Kỹ sư Frontend với hơn 3 năm kinh nghiệm thực chiến. Chuyên sâu về React, TypeScript và tối ưu performance cho các hệ thống Web Application, Dashboard doanh nghiệp dung lượng dữ liệu lớn."
+    "title": "Lê Xuân Thành | Frontend Developer",
+    "description": "Frontend Developer với gần 4 năm kinh nghiệm tại HDBank, chuyên về hệ thống quy trình nội bộ ngân hàng: phê duyệt nhiều cấp, phân quyền theo vai trò và đăng nhập Azure AD SSO, xây dựng bằng React và TypeScript."
   },
   "navigation": {
     "contact": "Liên hệ",
-    "skills": "Kỹ năng"
+    "skills": "Kỹ năng",
+    "scrollHint": "Cuộn để khám phá"
   },
   "profile": {
     "name": "Lê Xuân Thành",
@@ -13,8 +14,8 @@
     "headline": {
       "line1": "Xây dựng các hệ thống hiệu năng cao"
     },
-    "subtext": "Kỹ sư Phần mềm Frontend với hơn 3 năm kinh nghiệm phát triển các ứng dụng web an toàn, có khả năng mở rộng bằng React, TypeScript và các UI framework hiện đại.",
-    "ctaText": "Liên hệ",
+    "subtext": "Frontend Developer với gần 4 năm tại HDBank, xây dựng các hệ thống quy trình nội bộ ngân hàng bằng React và TypeScript. Mình biến form phức tạp, dữ liệu lớn và nghiệp vụ ngân hàng thành giao diện dễ dùng.",
+    "ctaText": "Liên hệ với tôi",
     "cvText": "Hồ sơ (CV)"
   },
   "philosophy": {
@@ -36,12 +37,12 @@
       "motion": {
         "tag": "Performance",
         "title": "Tối ưu hóa ứng dụng",
-        "description": "• Rút ngắn thời gian tải trang Dashboard xuống dưới 1 giây.\n• Giảm 40% số lượng request thừa lên API thông qua chiến lược caching và debounce hợp lý.\n• Tránh re-render thừa trên các UI chứa table/chart dữ liệu lớn."
+        "description": "• Xây dựng bảng dữ liệu lớn (khoảng 10.000 dòng) với virtualization, debounce và lazy loading.\n• Phân trang, lọc phía server và cache master data bằng React Query.\n• Cải thiện ứng dụng hiện có bằng code splitting, memoization và infinite scroll."
       },
       "system": {
         "tag": "UI/UX Development",
         "title": "Hệ thống Thành phần UI (Design System)",
-        "description": "Kinh nghiệm làm việc sâu với Ant Design, Tailwind CSS, Material UI. Có tư duy đóng gói các component dùng chung (reusable components) giúp tăng 30% tốc độ code cho team."
+        "description": "Kinh nghiệm làm việc sâu với Ant Design, Tailwind CSS, Material UI. Có tư duy đóng gói các component dùng chung (reusable components) giúp team triển khai tính năng mới nhanh hơn và giữ UI nhất quán."
       },
       "tooling": {
         "tag": "Workflow",
@@ -51,7 +52,7 @@
       "creative": {
         "tag": "Security & Integration",
         "title": "Tích hợp & Bảo mật",
-        "description": "Có kinh nghiệm xử lý các bài toán Fintech: Tích hợp xác thực qua Azure AD (OAuth2), tự động refresh JWT Token bảo mật, kết nối và đồng bộ dữ liệu với hệ thống Core Banking."
+        "description": "SSO Azure AD OAuth2, JWT kèm refresh token, phân quyền theo route/vai trò/tính năng, che dữ liệu nhạy cảm, chống XSS và kiểm tra file tải lên cùng dữ liệu người dùng nhập."
       }
     }
   },
@@ -60,71 +61,119 @@
     "list": [
       {
         "id": "kpi-powerhome",
-        "title": "Hệ thống Quản lý Hiệu suất HDBank (KPI PowerHome)",
-        "category": "Frontend Developer | Dashboard & Core Admin",
-        "year": "2026"
+        "title": "Hệ thống quản trị HDBank PowerHome",
+        "category": "Frontend Developer | Quản lý hiệu suất & KPI",
+        "year": "03/2026 – 05/2026",
+        "team": "7 Frontend · 5 Backend",
+        "description": "Hệ thống quản lý dữ liệu cho nền tảng quản lý hiệu suất và KPI của HDBank: đánh giá KPI, phân bổ chỉ tiêu, tự đánh giá, phê duyệt nhiều cấp và xếp hạng hiệu suất nhân viên.",
+        "points": [
+          "Phụ trách module KPI và quản lý phòng ban trong nhóm frontend",
+          "Xây dựng form nhập liệu và bảng khoảng 10.000 dòng với React Hook Form, virtualization, debounce và lazy loading",
+          "Xây dựng phân quyền theo tính năng và vai trò (RBAC), tích hợp Azure AD SSO, JWT và refresh token",
+          "Xây dựng chức năng thao tác thay người dùng (xem và sửa) cho quản trị viên, có ghi log kiểm tra"
+        ],
+        "result": "Bàn giao đúng tiến độ."
       },
       {
-        "id": "ehrp",
-        "title": "Nền tảng Quản trị Nhân sự Nội bộ (EHRP)",
-        "category": "Frontend Developer | HR Tech",
-        "year": "2025"
+        "id": "hr-workflows",
+        "title": "Số hóa quy trình nhân sự HDBank (3 quy trình)",
+        "category": "Frontend Developer | Quy trình nhân sự",
+        "year": "05/2026 – 12/2026",
+        "team": "3 Frontend · 5 Backend",
+        "description": "Ba quy trình nhân sự trên cùng một nền tảng: Xác nhận công tác, Điều chuyển nhân sự và Tái ký hợp đồng cấp quản lý. Phục vụ khoảng 10.000 nhân viên tại 300 đơn vị.",
+        "points": [
+          "Xây dựng luồng phê duyệt nhiều cấp, có phản hồi từ quản lý và các phòng ban liên quan",
+          "Xây dựng trang tạo đơn với giao diện nhập liệu quen thuộc như Office",
+          "Xây dựng màn hình cấu hình (phân quyền, master data, ma trận phòng ban) để nghiệp vụ tự điều chỉnh mà không cần sửa code",
+          "Tối ưu bằng phân trang và lọc phía server, cache master data, lazy loading theo route; hỗ trợ đa ngôn ngữ với i18n"
+        ],
+        "result": "Bàn giao đúng tiến độ cả 3 quy trình, thay xử lý giấy tờ bằng phê duyệt trực tuyến, người dùng theo dõi được trạng thái ở từng bước."
       },
       {
-        "id": "money-transfer",
-        "title": "Hệ thống Xử lý Giao dịch Chuyển tiền Quốc tế",
-        "category": "Frontend Developer | Fintech & Core Banking Integration",
-        "year": "2025"
+        "id": "other-platforms",
+        "title": "Các nền tảng ngân hàng nội bộ khác",
+        "category": "Frontend Developer | Module lõi, xác thực & UI",
+        "year": "03/2023 – 03/2026",
+        "team": "",
+        "description": "Phát triển các module frontend lõi, luồng xác thực và tính năng giao diện cho nhiều nền tảng ngân hàng nội bộ.",
+        "points": [
+          "E-Learning: học liệu Word, Excel, PDF, PowerPoint, video và trắc nghiệm; Azure AD SSO kèm OTP qua email",
+          "E-credit & Thấu chi có tài sản bảo đảm: giao diện xác minh khách hàng và thẩm định hồ sơ cho cán bộ tín dụng",
+          "Ngoài ra: Tingbox Portal, E-account, hệ thống Phản hồi thương hiệu, Bảo hiểm nhân thọ, Xử lý chuyển tiền quốc tế"
+        ],
+        "result": ""
       }
     ]
   },
   "experience": {
     "sectionTitle": "Kinh nghiệm làm việc",
-    "company": "HD Bank",
+    "company": "HDBank",
     "role": "Lập trình viên Frontend",
     "period": "Tháng 3/2023 – Hiện tại",
     "location": "TP. Hồ Chí Minh, Việt Nam",
-    "summary": "Phát triển và duy trì các ứng dụng web cấp doanh nghiệp phục vụ hơn 15.000 nhân viên nội bộ thuộc các mảng Ngân hàng Bán lẻ và Doanh nghiệp vừa & nhỏ.",
+    "summary": "Phát triển và nâng cấp các ứng dụng quản lý nội bộ, công cụ hỗ trợ năng suất cho các phòng ban trong ngân hàng.",
     "stats": [
       {
         "label": "Nhân viên sử dụng",
-        "value": "15,000+",
-        "suffix": ""
+        "value": "~10.000"
       },
       {
-        "label": "Tiết kiệm thời gian dev",
-        "value": "30",
-        "suffix": "%"
+        "label": "Đơn vị trong ngân hàng",
+        "value": "300"
       },
       {
-        "label": "Giảm API không cần thiết",
-        "value": "40",
-        "suffix": "%"
-      },
-      {
-        "label": "Cải thiện tốc độ tải",
-        "value": "1",
-        "suffix": "s"
+        "label": "Năm tại HDBank",
+        "value": "~4"
       }
     ],
     "highlights": [
-      "Xây dựng ứng dụng doanh nghiệp phục vụ hơn 15.000 nhân viên",
-      "Chuẩn hóa thư viện component dùng chung, giảm 30% thời gian dev",
-      "Tối ưu thời gian tải dashboard xuống 1 giây nhờ React Query caching",
-      "Tích hợp Azure AD OAuth2 + JWT silent refresh flow bảo mật",
-      "Đồng bộ dữ liệu Core Banking và chức năng import/export Excel"
+      "Xây dựng và duy trì các ứng dụng quản lý nội bộ triển khai cho khoảng 10.000 nhân viên tại 300 đơn vị",
+      "Phối hợp với Backend, QA/QC, BU và BA để phân tích nghiệp vụ, đề xuất giải pháp giao diện và phát triển hệ thống mới",
+      "Cải thiện hiệu năng bằng lazy loading, code splitting, memoization, infinite scroll và cache dữ liệu",
+      "Tăng cường bảo mật frontend: lưu token an toàn, che dữ liệu nhạy cảm, chống XSS, phân quyền và kiểm tra dữ liệu nhập",
+      "Triển khai và cấu hình ứng dụng trên IIS cho môi trường UAT",
+      "Dùng công cụ AI (Claude, Antigravity, ChatGPT) để viết và review code"
     ],
     "techStack": [
       "React",
       "TypeScript",
       "Tailwind CSS",
       "React Query",
+      "React Hook Form",
       "Zustand",
       "Ant Design",
-      "Redux Toolkit",
-      "Azure AD"
+      "Axios",
+      "JWT",
+      "Azure AD OAuth2",
+      "i18n"
     ],
-    "clickHint": "Nhấp để xem chi tiết"
+    "currentBadge": "Hiện tại",
+    "contributionsTitle": "Đóng góp chính",
+    "projectsTitle": "Dự án tiêu biểu",
+    "techTitle": "Công nghệ sử dụng",
+    "flowTitle": "Cách các thành phần kết nối",
+    "flow": [
+      {
+        "label": "Azure AD SSO",
+        "detail": "Đăng nhập OAuth2"
+      },
+      {
+        "label": "JWT",
+        "detail": "Refresh token"
+      },
+      {
+        "label": "RBAC",
+        "detail": "Quyền theo route, vai trò, tính năng"
+      },
+      {
+        "label": "React Query",
+        "detail": "Fetching & caching"
+      },
+      {
+        "label": "Form & bảng",
+        "detail": "React Hook Form, Ant Design"
+      }
+    ]
   },
   "skills": {
     "sectionTitle": "Kỹ năng & Chuyên môn",
@@ -133,102 +182,129 @@
         "category": "Ngôn ngữ lập trình",
         "items": [
           {
-            "name": "TypeScript",
-            "level": 90
+            "name": "TypeScript"
           },
           {
-            "name": "JavaScript",
-            "level": 92
+            "name": "JavaScript"
           },
           {
-            "name": "HTML / CSS",
-            "level": 95
+            "name": "HTML / CSS"
           }
         ]
       },
       {
-        "category": "Frameworks & Thư viện",
+        "category": "Frameworks & thư viện",
         "items": [
           {
-            "name": "React",
-            "level": 92
+            "name": "React"
           },
           {
-            "name": "Next.js",
-            "level": 85
+            "name": "Next.js"
           },
           {
-            "name": "Astro",
-            "level": 72
+            "name": "React Hook Form"
           },
           {
-            "name": "jQuery",
-            "level": 78
+            "name": "jQuery"
           }
         ]
       },
       {
-        "category": "Hệ thống Styling",
+        "category": "UI & styling",
         "items": [
           {
-            "name": "Tailwind CSS",
-            "level": 93
+            "name": "Tailwind CSS"
           },
           {
-            "name": "Ant Design",
-            "level": 88
+            "name": "Ant Design"
           },
           {
-            "name": "Material UI",
-            "level": 82
+            "name": "Material UI"
+          },
+          {
+            "name": "Bootstrap 5"
           }
         ]
       },
       {
-        "category": "State & Dữ liệu",
+        "category": "State & dữ liệu",
         "items": [
           {
-            "name": "React Query",
-            "level": 90
+            "name": "React Query"
           },
           {
-            "name": "Zustand",
-            "level": 88
+            "name": "Zustand"
           },
           {
-            "name": "Redux Toolkit",
-            "level": 80
+            "name": "Redux Toolkit"
           }
         ]
       },
       {
-        "category": "Công cụ & DevOps",
+        "category": "Xác thực & tích hợp API",
         "items": [
           {
-            "name": "GitFlow",
-            "level": 88
+            "name": "RESTful APIs"
           },
           {
-            "name": "IIS Server",
-            "level": 70
+            "name": "Axios"
           },
           {
-            "name": "Azure AD",
-            "level": 75
+            "name": "JWT"
+          },
+          {
+            "name": "Azure AD OAuth2"
+          },
+          {
+            "name": "i18n"
+          }
+        ]
+      },
+      {
+        "category": "Công cụ & quy trình",
+        "items": [
+          {
+            "name": "GitFlow"
+          },
+          {
+            "name": "Jira"
+          },
+          {
+            "name": "Agile/Scrum"
+          },
+          {
+            "name": "IIS Server"
+          },
+          {
+            "name": "Vite / Webpack"
+          },
+          {
+            "name": "Claude"
+          },
+          {
+            "name": "ChatGPT"
+          },
+          {
+            "name": "Antigravity"
           }
         ]
       }
-    ]
+    ],
+    "subtitle": "Những công cụ mình dùng hằng ngày, chia theo vai trò.",
+    "hdbankLegend": "Đã dùng thực tế tại HDBank",
+    "toolsCount": "công cụ",
+    "spoken": "Ngôn ngữ: Tiếng Việt (bản ngữ) · Tiếng Anh (sử dụng tốt trong công việc)",
+    "openDocs": "Mở tài liệu"
   },
   "education": {
     "sectionTitle": "Học vấn",
     "degree": "Cử nhân Công nghệ Thông tin",
-    "university": "Trường Đại học HUTECH",
+    "university": "Trường Đại học Công nghệ TP.HCM (HUTECH)",
     "location": "TP. Hồ Chí Minh, Việt Nam",
     "period": "2019 – 2023",
     "gpa": "8.35 / 10",
     "highlights": [
-      "Chuyên ngành Kỹ thuật Phần mềm",
+      "Chuyên ngành Công nghệ Thông tin",
       "GPA: 8.35/10"
     ]
   },
@@ -243,5 +319,79 @@
       "resume": "Resume"
     },
     "signature": "Clean code & Minimalist UI.\n© 2026 Lê Xuân Thành."
+  },
+  "templates": {
+    "trigger": "Giao diện theo mùa",
+    "auto": "Tự động theo ngày",
+    "default": "Cơ bản",
+    "xmas": "Giáng sinh",
+    "tet": "Tết Nguyên Đán"
+  },
+  "xmas": {
+    "treeHint": "Kéo để xoay · Nhấp vào cây để đổi đèn · Rê chuột lên quả châu",
+    "modeButton": "Đổi chế độ đèn",
+    "effectsOn": "Bật tuyết rơi",
+    "effectsOff": "Tắt tuyết rơi",
+    "effectsCode": "snow",
+    "decorHint": "Chạm vào quả châu",
+    "fireOn": "Nhóm lửa",
+    "fireOff": "Tắt lửa",
+    "fireCode": "fireplace",
+    "cozyLine": "Ngồi lại sưởi ấm một chút nhé.",
+    "cozyHint": "Nhấp hộp quà để mở · Nhấp lò sưởi để tắt hoặc nhóm lửa"
+  },
+  "tet": {
+    "effectsOn": "Bật hoa mai rơi",
+    "effectsOff": "Tắt hoa mai rơi",
+    "effectsCode": "blossom",
+    "coupletLeft": [
+      "Xuân",
+      "an",
+      "khang",
+      "thịnh",
+      "vượng"
+    ],
+    "coupletRight": [
+      "Năm",
+      "mới",
+      "vạn",
+      "sự",
+      "như",
+      "ý"
+    ],
+    "lanternHint": "Chạm vào đèn lồng",
+    "lionHint": "Kéo để xoay · Nhấp vào lân để lân vồ · Lân nhìn theo chuột",
+    "moodButton": "Đổi tâm trạng của lân"
+  },
+  "palette": {
+    "placeholder": "Gõ lệnh hoặc tìm kiếm…",
+    "trigger": "Tìm kiếm hoặc chuyển tới…",
+    "empty": "Không có kết quả. Thử “kỹ năng” hoặc “theme”.",
+    "groups": {
+      "navigate": "Điều hướng",
+      "actions": "Hành động",
+      "links": "Liên kết"
+    },
+    "items": {
+      "home": "Lên đầu trang",
+      "experience": "Kinh nghiệm làm việc",
+      "skills": "Kỹ năng & chuyên môn",
+      "education": "Học vấn",
+      "contact": "Liên hệ",
+      "themeDark": "Chuyển sang giao diện tối",
+      "themeLight": "Chuyển sang giao diện sáng",
+      "language": "Switch to English",
+      "copyEmail": "Sao chép địa chỉ email",
+      "copied": "Đã sao chép!",
+      "cv": "Mở CV của mình",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "email": "Gửi email"
+    },
+    "footer": {
+      "navigate": "di chuyển",
+      "select": "chọn",
+      "close": "đóng"
+    }
   }
 }
